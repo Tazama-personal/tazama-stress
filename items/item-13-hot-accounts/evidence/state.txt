@@ -1,0 +1,4 @@
+valkey_before=340
+valkey_after=1518
+valkey_leaked=1178
+pacs002_rows_before=97019

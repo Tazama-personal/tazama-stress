@@ -1,0 +1,4 @@
+tazama-tms-1 too_many_clients=22
+tazama-ed-1 too_many_clients=19
+tazama-tp-1 too_many_clients=116
+tazama-tadp-1 too_many_clients=0

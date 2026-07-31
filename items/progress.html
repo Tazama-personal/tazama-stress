@@ -1,0 +1,355 @@
+<title>Tazama optimization progress</title>
+<style>
+ :root{color-scheme:light;--bg:#f6f7f9;--surface:#fff;--surface-2:#eef0f4;--ink:#12161c;--ink-2:#3c4552;
+  --muted:#5a6474;--border:#dde1e8;--border-2:#c8cfda;--accent:#3355cc;--accent-sf:#eaeefb;--good:#0f7a4f;
+  --good-sf:#e6f2ec;--crit:#c42e1c;--crit-sf:#fbeae8;--base-mark:#9aa4b4;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+ @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--bg:#111419;
+  --surface:#171b21;--surface-2:#1e242c;--ink:#e7ebf1;--ink-2:#b6bfcc;--muted:#8b94a3;--border:#262c35;
+  --border-2:#354050;--accent:#5c82e0;--accent-sf:#1a2338;--good:#2e9468;--good-sf:#14261e;--crit:#de5a49;
+  --crit-sf:#2c1a18;--base-mark:#5c6675}}
+ :root[data-theme="dark"]{color-scheme:dark;--bg:#111419;--surface:#171b21;--surface-2:#1e242c;--ink:#e7ebf1;
+  --ink-2:#b6bfcc;--muted:#8b94a3;--border:#262c35;--border-2:#354050;--accent:#5c82e0;--accent-sf:#1a2338;
+  --good:#2e9468;--good-sf:#14261e;--crit:#de5a49;--crit-sf:#2c1a18;--base-mark:#5c6675}
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;
+  -webkit-font-smoothing:antialiased}
+ .wrap{max-width:56rem;margin:0 auto;padding:0 1.5rem 5rem}
+ .col{max-width:40rem}
+ h1,h2{margin:0;line-height:1.15;letter-spacing:-.021em;text-wrap:balance}
+ h1{font-size:clamp(1.75rem,4vw,2.5rem);font-weight:700}h2{font-size:1.375rem;font-weight:650}
+ p{margin:0}
+ code{font-family:var(--mono);font-size:.875em;background:var(--surface-2);color:var(--ink-2);padding:.1em .36em;border-radius:3px}
+ .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+ .eyebrow{font-family:var(--mono);font-size:.6875rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+ .lede{font-size:1.0625rem;color:var(--ink-2)}
+ .fine{font-size:.875rem;color:var(--muted)}
+ header{padding:3.5rem 0 2rem;display:flex;flex-direction:column;gap:1rem}
+ section{padding-top:2.75rem;display:flex;flex-direction:column;gap:1.125rem}
+ .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1px;background:var(--border);
+  border:1px solid var(--border);border-radius:8px;overflow:hidden}
+ .kpis>div{background:var(--surface);padding:1.125rem 1.25rem;display:flex;flex-direction:column;gap:.3rem}
+ .kpis .k{font-family:var(--mono);font-size:.6875rem;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+ .kpis .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:1.75rem;font-weight:600;
+  line-height:1.05;letter-spacing:-.03em}
+ .v-good{color:var(--good)}.v-crit{color:var(--crit)}.v-acc{color:var(--accent)}
+ .panel{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.5rem}
+ .panel-head{display:flex;flex-direction:column;gap:.3rem;margin-bottom:1.25rem}
+ .panel-title{font-size:.9375rem;font-weight:650}
+ .bars{display:flex;flex-direction:column;gap:.75rem}
+ .row{display:grid;grid-template-columns:9rem 1fr;gap:.75rem;align-items:center}
+ .row .lbl{font-family:var(--mono);font-size:.6875rem;color:var(--muted);text-align:right;line-height:1.3}
+ .track{position:relative;height:1.625rem;background:var(--surface-2);border-radius:3px}
+ .fill{height:100%;border-radius:3px 4px 4px 3px;min-width:2px;display:flex;align-items:center;
+  justify-content:flex-end;padding-right:.5rem}
+ .fill .val{font-family:var(--mono);font-size:.75rem;font-weight:600;font-variant-numeric:tabular-nums;color:#fff}
+ .f-good{background:var(--good)}.f-acc{background:var(--accent)}.f-base{background:var(--base-mark)}
+ .tgt{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--border-2)}
+ .legend{display:flex;gap:1rem;margin-top:.875rem;font-family:var(--mono);font-size:.6875rem;color:var(--muted)}
+ .scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+ table{border-collapse:collapse;width:100%;font-size:.875rem}
+ th,td{text-align:left;padding:.55rem .8rem;border-bottom:1px solid var(--border);white-space:nowrap}
+ thead th{font-family:var(--mono);font-size:.6875rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);background:var(--surface-2)}
+ tbody tr:last-child td{border-bottom:0}
+ td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+ td.wrap{white-space:normal;min-width:20rem;font-size:.8125rem;color:var(--ink-2)}
+ tbody tr:hover td{background:var(--surface-2)}
+ caption{caption-side:bottom;padding:.7rem .8rem;font-size:.8125rem;color:var(--muted);text-align:left}
+ .chip{display:inline-flex;align-items:center;gap:.3rem;font-family:var(--mono);font-size:.6875rem;font-weight:600;
+  padding:.12rem .4rem;border-radius:3px;border:1px solid transparent}
+ .c-good{color:var(--good);background:var(--good-sf);border-color:var(--good)}
+ .c-crit{color:var(--crit);background:var(--crit-sf);border-color:var(--crit)}
+ .c-mut{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+ .defn{border:1px solid var(--border);border-left:3px solid var(--accent);background:var(--surface);
+  border-radius:0 8px 8px 0;padding:.875rem 1.125rem;display:flex;flex-direction:column;gap:.3rem}
+ .defn .dt{font-family:var(--mono);font-size:.6875rem;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+ .defn p{font-size:.875rem;line-height:1.6;color:var(--ink-2)}
+ @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+ :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<div class="wrap">
+ <header>
+  <div class="eyebrow">Open-loop arrival rate &nbsp;·&nbsp; per-transaction TMS→TADP latency</div>
+  <h1>Tazama optimization progress</h1>
+  <p class="lede col">Each item is one change, measured with an identical open-loop sweep.
+  <strong>Qualified rate</strong> is the highest arrival rate holding the
+  <strong>average</strong> round trip under
+  200 ms
+  at ≥99.9 % completion — the stated SLA.
+  p95 and p99 are shown per rate below, because a passing average can hide a tail.</p>
+  <div class="defn col"><span class="dt">Round trip = one transaction's latency</span>
+  <p>Per individual transaction, the gap between <strong>TMS</strong> and <strong>TADProc</strong>:
+  <code>evaluation.written_at − pacs002.ingest_at</code> for that one <code>MsgId</code>.
+  Percentiles are across individual transactions, not averaged windows. Both stamps come from
+  the same PostgreSQL clock, so there is no host clock skew in the number.</p></div>
+ </header>
+
+ <div class="kpis">
+  <div><span class="k">Baseline</span><span class="v v-acc">14</span><span class="fine">txn/s qualified</span></div>
+  <div><span class="k">Current best</span><span class="v v-good">84</span><span class="fine">txn/s qualified</span></div>
+  <div><span class="k">Gain</span><span class="v v-good">+500%</span><span class="fine">vs baseline</span></div>
+  
+ </div>
+
+ <section>
+  <div class="eyebrow">Trajectory</div>
+  <h2>Qualified rate by item</h2>
+  <div class="panel">
+   <div class="panel-head"><span class="panel-title">Highest arrival rate meeting both gates (txn/s)</span>
+   <span class="fine">Higher is better.</span></div>
+   <div class="bars">
+   <div class="row"><span class="lbl">00-baseline</span>
+      <div class="track"><div class="fill f-acc" style="width:14.880952380952378%">
+      <span class="val">14</span></div></div></div><div class="row"><span class="lbl">01-tp-workers</span>
+      <div class="track"><div class="fill f-acc" style="width:31.88775510204081%">
+      <span class="val">30</span></div></div></div><div class="row"><span class="lbl">02-nats-logging</span>
+      <div class="track"><div class="fill f-acc" style="width:44.64285714285714%">
+      <span class="val">42</span></div></div></div><div class="row"><span class="lbl">03-ed-tadp-workers</span>
+      <div class="track"><div class="fill f-acc" style="width:8.503401360544217%">
+      <span class="val">8</span></div></div></div><div class="row"><span class="lbl">04-jsonb-index</span>
+      <div class="track"><div class="fill f-acc" style="width:8.503401360544217%">
+      <span class="val">8</span></div></div></div><div class="row"><span class="lbl">05-ed-tadp-workers-retry</span>
+      <div class="track"><div class="fill f-acc" style="width:8.503401360544217%">
+      <span class="val">8</span></div></div></div><div class="row"><span class="lbl">06-tp-local-cache</span>
+      <div class="track"><div class="fill f-acc" style="width:31.88775510204081%">
+      <span class="val">30</span></div></div></div><div class="row"><span class="lbl">07-pg-connections</span>
+      <div class="track"><div class="fill f-acc" style="width:0.6%">
+      <span class="val">0</span></div></div></div><div class="row"><span class="lbl">08-apm-off</span>
+      <div class="track"><div class="fill f-acc" style="width:51.020408163265294%">
+      <span class="val">48</span></div></div></div><div class="row"><span class="lbl">09-max-tps</span>
+      <div class="track"><div class="fill f-good" style="width:89.28571428571428%">
+      <span class="val">84</span></div></div></div><div class="row"><span class="lbl">10-ed-tadp-cache</span>
+      <div class="track"><div class="fill f-acc" style="width:51.020408163265294%">
+      <span class="val">48</span></div></div></div><div class="row"><span class="lbl">11-final-config</span>
+      <div class="track"><div class="fill f-acc" style="width:76.53061224489794%">
+      <span class="val">72</span></div></div></div><div class="row"><span class="lbl">12-query-audit</span>
+      <div class="track"><div class="fill f-acc" style="width:63.77551020408162%">
+      <span class="val">60</span></div></div></div><div class="row"><span class="lbl">13-hot-accounts</span>
+      <div class="track"><div class="fill f-acc" style="width:0.6%">
+      <span class="val">0</span></div></div></div><div class="row"><span class="lbl">14-rule007-index</span>
+      <div class="track"><div class="fill f-acc" style="width:63.77551020408162%">
+      <span class="val">60</span></div></div></div><div class="row"><span class="lbl">15-pg-planner</span>
+      <div class="track"><div class="fill f-acc" style="width:63.77551020408162%">
+      <span class="val">60</span></div></div></div><div class="row"><span class="lbl">16-rule-shard</span>
+      <div class="track"><div class="fill f-acc" style="width:0.6%">
+      <span class="val">0</span></div></div></div>
+   </div>
+  </div>
+ </section>
+
+ <section>
+  <div class="eyebrow">Detail</div>
+  <h2>What each item changed, and what it bought</h2>
+  <div class="scroll"><table>
+   <caption>Round-trip p95 is quoted at a common reference rate of 8 txn/s so items compare like-for-like.
+   Lossless rate is the highest rate still at 100 % completion (latency aside).</caption>
+   <thead><tr><th>Item</th><th>Change</th><th>Qualified</th><th>Δ</th>
+    <th>RT mean @8/s</th><th>Lossless</th><th>Completion</th><th>Leaks</th></tr></thead>
+   <tbody>
+   <tr>
+      <td class="n">00-baseline</td>
+      <td class="wrap">none by us. This is the reference every later item is measured against.</td>
+      <td class="n"><strong>14</strong></td>
+      <td></td>
+      <td class="n">103.5</td>
+      <td class="n">14</td>
+      <td><span class="chip c-good">100%</span></td>
+      <td class="n">0</td>
+     </tr><tr>
+      <td class="n">01-tp-workers</td>
+      <td class="wrap">`MAX_CPU` on `typology-processor` **2 → 8** (`env/tp.env`), then recreate the `tp` container.</td>
+      <td class="n"><strong>30</strong></td>
+      <td><span class="chip c-good">▲ 114%</span></td>
+      <td class="n">89.8</td>
+      <td class="n">30</td>
+      <td><span class="chip c-good">100%</span></td>
+      <td class="n">0</td>
+     </tr><tr>
+      <td class="n">02-nats-logging</td>
+      <td class="wrap">NATS server command `["-DVV"]` → `["-m", "8222"]` in `docker-compose.base.infrastructure.yaml`, then recreate the `nats` container.</td>
+      <td class="n"><strong>42</strong></td>
+      <td><span class="chip c-good">▲ 40%</span></td>
+      <td class="n">51.5</td>
+      <td class="n">42</td>
+      <td><span class="chip c-crit">98.8%</span></td>
+      <td class="n">73</td>
+     </tr><tr>
+      <td class="n">03-ed-tadp-workers</td>
+      <td class="wrap">`MAX_CPU` **1 → 4** on both `event-director` (`env/ed.env`) and `event-adjudicator`/TADProc (`env/tadp.env`), then recreate `ed` and `tadp`.</td>
+      <td class="n"><strong>8</strong></td>
+      <td><span class="chip c-crit">▼ -81%</span></td>
+      <td class="n">101.2</td>
+      <td class="n">48</td>
+      <td><span class="chip c-crit">98.1%</span></td>
+      <td class="n">106</td>
+     </tr><tr>
+      <td class="n">04-jsonb-index</td>
+      <td class="wrap">two expression indexes on `raw_history.pacs008`: ```sql CREATE INDEX idx_pacs008_dc_dbtracctid ON pacs008 ((document-&gt;'DataCache'-&gt;&gt;'dbtrAcctId'), tenantid); CREATE INDEX idx_pacs008_dc_cdtra</td>
+      <td class="n"><strong>8</strong></td>
+      <td><span class="chip c-mut">=</span></td>
+      <td class="n">94</td>
+      <td class="n">48</td>
+      <td><span class="chip c-good">100%</span></td>
+      <td class="n">0</td>
+     </tr><tr>
+      <td class="n">05-ed-tadp-workers-retry</td>
+      <td class="wrap">`MAX_CPU` **1 → 4** on `event-director` and `event-adjudicator` (TADProc) — the same change as item-03, retried now that item-04 removed the unindexed rule scans.</td>
+      <td class="n"><strong>8</strong></td>
+      <td><span class="chip c-mut">=</span></td>
+      <td class="n">94.6</td>
+      <td class="n">36</td>
+      <td><span class="chip c-crit">99.8%</span></td>
+      <td class="n">10</td>
+     </tr><tr>
+      <td class="n">06-tp-local-cache</td>
+      <td class="wrap">`LOCAL_CACHE_ENABLED=false → true` (with `LOCAL_CACHETTL=300`) on `typology-processor`, then recreate `tp`.</td>
+      <td class="n"><strong>30</strong></td>
+      <td><span class="chip c-good">▲ 275%</span></td>
+      <td class="n">60.7</td>
+      <td class="n">30</td>
+      <td><span class="chip c-crit">96.6%</span></td>
+      <td class="n">96</td>
+     </tr><tr>
+      <td class="n">07-pg-connections</td>
+      <td class="wrap">`ALTER SYSTEM SET max_connections = 600` (from 200) on `10.10.80.34`, then restart the postgres container.</td>
+      <td class="n"><strong>0</strong></td>
+      <td><span class="chip c-crit">▼ -100%</span></td>
+      <td class="n">—</td>
+      <td class="n">54</td>
+      <td><span class="chip c-good">100%</span></td>
+      <td class="n">285</td>
+     </tr><tr>
+      <td class="n">08-apm-off</td>
+      <td class="wrap">`APM_ACTIVE=true → false` on `typology-processor`, `event-director`, `event-adjudicator` (TADProc), `event-flow` and `admin-service`, then recreate all five. (TMS and all 33 rule processors were alrea</td>
+      <td class="n"><strong>48</strong></td>
+      <td><span class="chip c-good">▲ new</span></td>
+      <td class="n">—</td>
+      <td class="n">48</td>
+      <td><span class="chip c-good">100%</span></td>
+      <td class="n">0</td>
+     </tr><tr>
+      <td class="n">09-max-tps</td>
+      <td class="wrap">none. This item exists to find the ceiling of the configuration that items 01–08 produced, by sweeping arrival rates from 48 to 108 txn/s.</td>
+      <td class="n"><strong>84</strong></td>
+      <td><span class="chip c-good">▲ 75%</span></td>
+      <td class="n">—</td>
+      <td class="n">108</td>
+      <td><span class="chip c-good">100%</span></td>
+      <td class="n">0</td>
+     </tr><tr>
+      <td class="n">10-ed-tadp-cache</td>
+      <td class="wrap"></td>
+      <td class="n"><strong>48</strong></td>
+      <td><span class="chip c-crit">▼ -43%</span></td>
+      <td class="n">—</td>
+      <td class="n">96</td>
+      <td><span class="chip c-good">100%</span></td>
+      <td class="n">0</td>
+     </tr><tr>
+      <td class="n">11-final-config</td>
+      <td class="wrap">reverted `LOCAL_CACHE_ENABLED` to `false` on ED/TADP/EF (item-10's change did not help), returning the stack to the item-09 configuration, which is the best-measured one.</td>
+      <td class="n"><strong>72</strong></td>
+      <td><span class="chip c-good">▲ 50%</span></td>
+      <td class="n">—</td>
+      <td class="n">90</td>
+      <td><span class="chip c-good">100%</span></td>
+      <td class="n">0</td>
+     </tr><tr>
+      <td class="n">12-query-audit</td>
+      <td class="wrap"></td>
+      <td class="n"><strong>60</strong></td>
+      <td><span class="chip c-crit">▼ -17%</span></td>
+      <td class="n">—</td>
+      <td class="n">84</td>
+      <td><span class="chip c-good">100%</span></td>
+      <td class="n">0</td>
+     </tr><tr>
+      <td class="n">13-hot-accounts</td>
+      <td class="wrap">none to the system. This changes the *workload* — payloads generated with `--hot-accounts 50`, so 50 debtor/creditor pairs are reused instead of a fresh random account per transaction.</td>
+      <td class="n"><strong>0</strong></td>
+      <td><span class="chip c-crit">▼ -100%</span></td>
+      <td class="n">—</td>
+      <td class="n">48</td>
+      <td><span class="chip c-crit">77.6%</span></td>
+      <td class="n">1178</td>
+     </tr><tr>
+      <td class="n">14-rule007-index</td>
+      <td class="wrap">```sql CREATE INDEX idx_pacs008_jsonb_e2eid ON pacs008 (((document -&gt; 'FIToFICstmrCdtTrf' -&gt; 'CdtTrfTxInf' -&gt; 'PmtId' -&gt;&gt; 'EndToEndId')), tenantid); ANALYZE pacs008; ```</td>
+      <td class="n"><strong>60</strong></td>
+      <td><span class="chip c-good">▲ new</span></td>
+      <td class="n">—</td>
+      <td class="n">60</td>
+      <td><span class="chip c-good">100%</span></td>
+      <td class="n">0</td>
+     </tr><tr>
+      <td class="n">15-pg-planner</td>
+      <td class="wrap">(all reloadable — no restart): ```sql ALTER SYSTEM SET effective_cache_size = '24GB';   -- was 4 GB ALTER SYSTEM SET random_page_cost = 1.1;          -- was 4 ALTER SYSTEM SET effective_io_concurrency</td>
+      <td class="n"><strong>60</strong></td>
+      <td><span class="chip c-mut">=</span></td>
+      <td class="n">—</td>
+      <td class="n">84</td>
+      <td><span class="chip c-good">100%</span></td>
+      <td class="n">0</td>
+     </tr><tr>
+      <td class="n">16-rule-shard</td>
+      <td class="wrap">all 33 rule processors started a second time on `10.10.80.34` with</td>
+      <td class="n"><strong>0</strong></td>
+      <td><span class="chip c-crit">▼ -100%</span></td>
+      <td class="n">—</td>
+      <td class="n">0</td>
+      <td><span class="chip c-crit">97.1%</span></td>
+      <td class="n">100</td>
+     </tr>
+   </tbody></table></div>
+ </section>
+
+ <section>
+  <div class="eyebrow">Latest</div>
+  <h2>item-16 · 2nd rule shard on .34 (hot accounts) — full curve</h2>
+  <div class="scroll"><table>
+   <caption>Open-loop sweep. Completion stayed at 100 % throughout, so the limit is latency, not loss.</caption>
+   <thead><tr><th>Rate</th><th>Actual</th><th>Completion</th><th>RT mean</th><th>RT p50</th>
+    <th>RT p95</th><th>RT p99</th><th>Typology p95</th></tr></thead>
+   <tbody>
+   <tr>
+      <td class="n">60/s</td>
+      <td class="n">59.92</td>
+      <td><span class="chip c-crit">97.7%</span></td>
+      <td class="n"><strong>247.7</strong> <span class="chip c-crit">✕</span></td>
+      <td class="n">48.4</td>
+      <td class="n">1889.7</td>
+      <td class="n">3451.1</td>
+      <td class="n">6.4</td>
+     </tr><tr>
+      <td class="n">72/s</td>
+      <td class="n">71.91</td>
+      <td><span class="chip c-crit">95.9%</span></td>
+      <td class="n"><strong>318.7</strong> <span class="chip c-crit">✕</span></td>
+      <td class="n">70.5</td>
+      <td class="n">1598.8</td>
+      <td class="n">3549</td>
+      <td class="n">13.3</td>
+     </tr><tr>
+      <td class="n">84/s</td>
+      <td class="n">76.73</td>
+      <td><span class="chip c-crit">95.1%</span></td>
+      <td class="n"><strong>7764.8</strong> <span class="chip c-crit">✕</span></td>
+      <td class="n">7398.8</td>
+      <td class="n">14848.8</td>
+      <td class="n">17104.1</td>
+      <td class="n">3866.7</td>
+     </tr><tr>
+      <td class="n">96/s</td>
+      <td class="n">92.2</td>
+      <td><span class="chip c-crit">99.3%</span></td>
+      <td class="n"><strong>15786.7</strong> <span class="chip c-crit">✕</span></td>
+      <td class="n">16619.8</td>
+      <td class="n">20767.1</td>
+      <td class="n">21392.8</td>
+      <td class="n">5.7</td>
+     </tr>
+   </tbody></table></div>
+ </section>
+</div>

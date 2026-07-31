@@ -1,0 +1,102 @@
+{
+  "label": "LOG_LEVEL=error on all txn-path services",
+  "item": "item-20-log-level-error",
+  "mode": "open-loop rate sweep",
+  "headline": {
+    "qualified_tps": 72,
+    "lossless_tps": 72,
+    "overall_completion_pct": 100.0,
+    "total_submitted": 8100,
+    "total_evaluated": 8100
+  },
+  "gates": {
+    "completion_pct_min": 99.9,
+    "roundtrip_mean_ms_max": 200,
+    "metric": "mean"
+  },
+  "rates": [
+    {
+      "target_rate": 48,
+      "actual_rate": 47.9,
+      "submitted": 2160,
+      "evaluated": 2160,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 7.8,
+      "ingest_p95_ms": 30.3,
+      "roundtrip_ms": {
+        "n": 2160,
+        "mean": 128.7,
+        "p50": 48.2,
+        "p95": 759.9,
+        "p99": 1315.6,
+        "max": 1833.9
+      },
+      "stage_ms": {
+        "dataprep_p95": 22.0,
+        "eventdirector_p95": 0.6,
+        "typology_p50": 2.2,
+        "typology_p95": 27.1,
+        "tadp_p95": 26.1
+      }
+    },
+    {
+      "target_rate": 60,
+      "actual_rate": 59.86,
+      "submitted": 2700,
+      "evaluated": 2700,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 6.8,
+      "ingest_p95_ms": 14.5,
+      "roundtrip_ms": {
+        "n": 2700,
+        "mean": 58.2,
+        "p50": 35.4,
+        "p95": 122.5,
+        "p99": 630.5,
+        "max": 1373.9
+      },
+      "stage_ms": {
+        "dataprep_p95": 10.9,
+        "eventdirector_p95": 0.4,
+        "typology_p50": 1.8,
+        "typology_p95": 8.9,
+        "tadp_p95": 10.8
+      }
+    },
+    {
+      "target_rate": 72,
+      "actual_rate": 71.87,
+      "submitted": 3240,
+      "evaluated": 3240,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 9.0,
+      "ingest_p95_ms": 24.2,
+      "roundtrip_ms": {
+        "n": 3240,
+        "mean": 88.0,
+        "p50": 46.0,
+        "p95": 286.5,
+        "p99": 900.1,
+        "max": 1720.9
+      },
+      "stage_ms": {
+        "dataprep_p95": 20.5,
+        "eventdirector_p95": 0.4,
+        "typology_p50": 1.9,
+        "typology_p95": 11.0,
+        "tadp_p95": 13.8
+      }
+    }
+  ],
+  "valkey_leaked_keys": 0,
+  "pacs002_rows_before": 162387,
+  "too_many_clients_errors": {
+    "tazama-tms-1": 0,
+    "tazama-ed-1": 0,
+    "tazama-tp-1": 0,
+    "tazama-tadp-1": 0
+  }
+}

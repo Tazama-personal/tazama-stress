@@ -1,0 +1,44 @@
+label: item-00 · baseline (as found)
+captured_at: 2026-07-29T11:32:07Z
+
+--- postgres settings ---
+effective_cache_size=524288
+max_connections=200
+shared_buffers=524288
+synchronous_commit=on
+work_mem=8192
+
+--- pgbouncer present? ---
+none
+
+--- nats cmd ---
+["-DVV"]
+
+--- key env on the singletons ---
+[tazama-tms-1]
+LOG_LEVEL=info
+APM_ACTIVE=false
+MAX_CPU=2
+LOCAL_CACHE_ENABLED=false
+NODE_ENV=dev
+[tazama-ed-1]
+MAX_CPU=1
+LOCAL_CACHE_ENABLED=false
+LOG_LEVEL=info
+NODE_ENV=dev
+APM_ACTIVE=true
+[tazama-tp-1]
+MAX_CPU=2
+LOG_LEVEL=info
+APM_ACTIVE=true
+LOCAL_CACHE_ENABLED=false
+NODE_ENV=dev
+[tazama-tadp-1]
+LOCAL_CACHE_ENABLED=false
+APM_ACTIVE=true
+NODE_ENV=dev
+MAX_CPU=1
+LOG_LEVEL=info
+
+--- container count ---
+44

@@ -1,0 +1,177 @@
+{
+  "label": "item-07 \u2014 Raise the PostgreSQL connection ceiling",
+  "item": "item-07-pg-connections",
+  "mode": "open-loop rate sweep",
+  "headline": {
+    "qualified_tps": 0,
+    "lossless_tps": 54,
+    "overall_completion_pct": 100.0,
+    "total_submitted": 7020,
+    "total_evaluated": 7020
+  },
+  "gates": {
+    "completion_pct_min": 99.9,
+    "roundtrip_mean_ms_max": 200,
+    "metric": "mean"
+  },
+  "rates": [
+    {
+      "target_rate": 24,
+      "actual_rate": 23.97,
+      "submitted": 720,
+      "evaluated": 720,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 4.6,
+      "ingest_p95_ms": 8.2,
+      "roundtrip_ms": {
+        "n": 720,
+        "mean": 445.6,
+        "p50": 281.4,
+        "p95": 1280.4,
+        "p99": 1528.2,
+        "max": 1597.3
+      },
+      "stage_ms": {
+        "dataprep_p95": 4.6,
+        "eventdirector_p95": 0.9,
+        "typology_p50": 3.0,
+        "typology_p95": 15.1,
+        "tadp_p95": 18.7
+      }
+    },
+    {
+      "target_rate": 30,
+      "actual_rate": 29.96,
+      "submitted": 900,
+      "evaluated": 900,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 4.9,
+      "ingest_p95_ms": 12.4,
+      "roundtrip_ms": {
+        "n": 900,
+        "mean": 16407.1,
+        "p50": 16699.6,
+        "p95": 24275.9,
+        "p99": 27940.7,
+        "max": 28454.9
+      },
+      "stage_ms": {
+        "dataprep_p95": 7.8,
+        "eventdirector_p95": 0.9,
+        "typology_p50": 6.5,
+        "typology_p95": 39.3,
+        "tadp_p95": 34.7
+      }
+    },
+    {
+      "target_rate": 36,
+      "actual_rate": 35.93,
+      "submitted": 1080,
+      "evaluated": 1080,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 5.2,
+      "ingest_p95_ms": 12.7,
+      "roundtrip_ms": {
+        "n": 1080,
+        "mean": 21771.1,
+        "p50": 22366.8,
+        "p95": 31227.5,
+        "p99": 33266.4,
+        "max": 33825.8
+      },
+      "stage_ms": {
+        "dataprep_p95": 8.0,
+        "eventdirector_p95": 0.9,
+        "typology_p50": 5.3,
+        "typology_p95": 31.1,
+        "tadp_p95": 29.2
+      }
+    },
+    {
+      "target_rate": 42,
+      "actual_rate": 41.94,
+      "submitted": 1260,
+      "evaluated": 1260,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 5.4,
+      "ingest_p95_ms": 14.1,
+      "roundtrip_ms": {
+        "n": 1260,
+        "mean": 26400.2,
+        "p50": 28376.6,
+        "p95": 39448.8,
+        "p99": 41563.2,
+        "max": 42021.7
+      },
+      "stage_ms": {
+        "dataprep_p95": 9.4,
+        "eventdirector_p95": 0.9,
+        "typology_p50": 1086.1,
+        "typology_p95": 3644.3,
+        "tadp_p95": 25.3
+      }
+    },
+    {
+      "target_rate": 48,
+      "actual_rate": 47.94,
+      "submitted": 1440,
+      "evaluated": 1440,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 5.4,
+      "ingest_p95_ms": 12.8,
+      "roundtrip_ms": {
+        "n": 1440,
+        "mean": 30160.8,
+        "p50": 30482.2,
+        "p95": 38230.9,
+        "p99": 39703.6,
+        "max": 40297.9
+      },
+      "stage_ms": {
+        "dataprep_p95": 8.8,
+        "eventdirector_p95": 0.7,
+        "typology_p50": 5.6,
+        "typology_p95": 27.4,
+        "tadp_p95": 24.7
+      }
+    },
+    {
+      "target_rate": 54,
+      "actual_rate": 53.9,
+      "submitted": 1620,
+      "evaluated": 1620,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 6.4,
+      "ingest_p95_ms": 16.1,
+      "roundtrip_ms": {
+        "n": 1620,
+        "mean": 35208.6,
+        "p50": 36094.2,
+        "p95": 42912.1,
+        "p99": 45063.5,
+        "max": 45621.0
+      },
+      "stage_ms": {
+        "dataprep_p95": 10.8,
+        "eventdirector_p95": 0.8,
+        "typology_p50": 6.5,
+        "typology_p95": 22.2,
+        "tadp_p95": 27.2
+      }
+    }
+  ],
+  "valkey_leaked_keys": 285,
+  "pacs002_rows_before": 38187,
+  "too_many_clients_errors": {
+    "tazama-tms-1": 0,
+    "tazama-ed-1": 0,
+    "tazama-tp-1": 0,
+    "tazama-tadp-1": 0
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "label": "item-11 \u00b7 final config (ED/TADP cache reverted)",
+  "item": "item-11-final-config",
+  "mode": "open-loop rate sweep",
+  "headline": {
+    "qualified_tps": 72,
+    "lossless_tps": 90,
+    "overall_completion_pct": 100.0,
+    "total_submitted": 9180,
+    "total_evaluated": 9180
+  },
+  "gates": {
+    "completion_pct_min": 99.9,
+    "roundtrip_mean_ms_max": 200,
+    "metric": "mean"
+  },
+  "rates": [
+    {
+      "target_rate": 60,
+      "actual_rate": 59.92,
+      "submitted": 1800,
+      "evaluated": 1800,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 6.8,
+      "ingest_p95_ms": 19.5,
+      "roundtrip_ms": {
+        "n": 1800,
+        "mean": 668.4,
+        "p50": 170.1,
+        "p95": 2015.4,
+        "p99": 2319.4,
+        "max": 2543.4
+      },
+      "stage_ms": {
+        "dataprep_p95": 13.6,
+        "eventdirector_p95": 0.6,
+        "typology_p50": 3.8,
+        "typology_p95": 39.8,
+        "tadp_p95": 34.3
+      }
+    },
+    {
+      "target_rate": 72,
+      "actual_rate": 71.84,
+      "submitted": 2160,
+      "evaluated": 2160,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 5.9,
+      "ingest_p95_ms": 15.2,
+      "roundtrip_ms": {
+        "n": 2160,
+        "mean": 113.2,
+        "p50": 48.2,
+        "p95": 693.4,
+        "p99": 1102.8,
+        "max": 1600.3
+      },
+      "stage_ms": {
+        "dataprep_p95": 11.2,
+        "eventdirector_p95": 0.4,
+        "typology_p50": 1.5,
+        "typology_p95": 6.8,
+        "tadp_p95": 15.1
+      }
+    },
+    {
+      "target_rate": 84,
+      "actual_rate": 83.88,
+      "submitted": 2520,
+      "evaluated": 2520,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 7.0,
+      "ingest_p95_ms": 25.0,
+      "roundtrip_ms": {
+        "n": 2520,
+        "mean": 2444.8,
+        "p50": 2627.8,
+        "p95": 4338.7,
+        "p99": 5065.1,
+        "max": 5447.0
+      },
+      "stage_ms": {
+        "dataprep_p95": 17.7,
+        "eventdirector_p95": 0.4,
+        "typology_p50": 8.1,
+        "typology_p95": 40.9,
+        "tadp_p95": 25.1
+      }
+    },
+    {
+      "target_rate": 90,
+      "actual_rate": 89.87,
+      "submitted": 2700,
+      "evaluated": 2700,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 7.8,
+      "ingest_p95_ms": 31.1,
+      "roundtrip_ms": {
+        "n": 2700,
+        "mean": 11368.4,
+        "p50": 10752.3,
+        "p95": 22467.6,
+        "p99": 24900.7,
+        "max": 25416.7
+      },
+      "stage_ms": {
+        "dataprep_p95": 23.8,
+        "eventdirector_p95": 0.5,
+        "typology_p50": 2387.1,
+        "typology_p95": 3939.8,
+        "tadp_p95": 17.9
+      }
+    }
+  ],
+  "valkey_leaked_keys": 0,
+  "pacs002_rows_before": 79553,
+  "too_many_clients_errors": {
+    "tazama-tms-1": 8,
+    "tazama-ed-1": 0,
+    "tazama-tp-1": 55,
+    "tazama-tadp-1": 0
+  }
+}

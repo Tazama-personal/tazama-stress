@@ -1,0 +1,177 @@
+{
+  "label": "item-09 \u00b7 max TPS search",
+  "item": "item-09-max-tps",
+  "mode": "open-loop rate sweep",
+  "headline": {
+    "qualified_tps": 84,
+    "lossless_tps": 108,
+    "overall_completion_pct": 100.0,
+    "total_submitted": 14040,
+    "total_evaluated": 14040
+  },
+  "gates": {
+    "completion_pct_min": 99.9,
+    "roundtrip_mean_ms_max": 200,
+    "metric": "mean"
+  },
+  "rates": [
+    {
+      "target_rate": 48,
+      "actual_rate": 47.94,
+      "submitted": 1440,
+      "evaluated": 1440,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 4.5,
+      "ingest_p95_ms": 12.4,
+      "roundtrip_ms": {
+        "n": 1440,
+        "mean": 45.7,
+        "p50": 33.9,
+        "p95": 80.8,
+        "p99": 360.5,
+        "max": 744.8
+      },
+      "stage_ms": {
+        "dataprep_p95": 8.1,
+        "eventdirector_p95": 0.4,
+        "typology_p50": 1.6,
+        "typology_p95": 7.3,
+        "tadp_p95": 11.8
+      }
+    },
+    {
+      "target_rate": 60,
+      "actual_rate": 59.9,
+      "submitted": 1800,
+      "evaluated": 1800,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 6.4,
+      "ingest_p95_ms": 16.9,
+      "roundtrip_ms": {
+        "n": 1800,
+        "mean": 63.5,
+        "p50": 49.5,
+        "p95": 127.5,
+        "p99": 389.5,
+        "max": 545.2
+      },
+      "stage_ms": {
+        "dataprep_p95": 11.5,
+        "eventdirector_p95": 0.5,
+        "typology_p50": 2.0,
+        "typology_p95": 10.8,
+        "tadp_p95": 16.0
+      }
+    },
+    {
+      "target_rate": 72,
+      "actual_rate": 71.9,
+      "submitted": 2160,
+      "evaluated": 2160,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 6.4,
+      "ingest_p95_ms": 16.9,
+      "roundtrip_ms": {
+        "n": 2160,
+        "mean": 96.5,
+        "p50": 46.4,
+        "p95": 350.9,
+        "p99": 1213.6,
+        "max": 1843.7
+      },
+      "stage_ms": {
+        "dataprep_p95": 12.6,
+        "eventdirector_p95": 0.4,
+        "typology_p50": 1.8,
+        "typology_p95": 21.9,
+        "tadp_p95": 15.1
+      }
+    },
+    {
+      "target_rate": 84,
+      "actual_rate": 83.89,
+      "submitted": 2520,
+      "evaluated": 2520,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 7.4,
+      "ingest_p95_ms": 19.3,
+      "roundtrip_ms": {
+        "n": 2520,
+        "mean": 118.1,
+        "p50": 72.5,
+        "p95": 489.5,
+        "p99": 688.3,
+        "max": 1183.8
+      },
+      "stage_ms": {
+        "dataprep_p95": 14.5,
+        "eventdirector_p95": 0.4,
+        "typology_p50": 2.5,
+        "typology_p95": 22.7,
+        "tadp_p95": 20.2
+      }
+    },
+    {
+      "target_rate": 96,
+      "actual_rate": 95.87,
+      "submitted": 2880,
+      "evaluated": 2880,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 10.0,
+      "ingest_p95_ms": 42.2,
+      "roundtrip_ms": {
+        "n": 2880,
+        "mean": 382.1,
+        "p50": 143.4,
+        "p95": 1347.4,
+        "p99": 2159.4,
+        "max": 3134.9
+      },
+      "stage_ms": {
+        "dataprep_p95": 29.6,
+        "eventdirector_p95": 0.5,
+        "typology_p50": 6.2,
+        "typology_p95": 42.1,
+        "tadp_p95": 33.3
+      }
+    },
+    {
+      "target_rate": 108,
+      "actual_rate": 107.86,
+      "submitted": 3240,
+      "evaluated": 3240,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 8.3,
+      "ingest_p95_ms": 25.2,
+      "roundtrip_ms": {
+        "n": 3240,
+        "mean": 383.0,
+        "p50": 128.5,
+        "p95": 1455.0,
+        "p99": 1692.2,
+        "max": 2344.2
+      },
+      "stage_ms": {
+        "dataprep_p95": 19.4,
+        "eventdirector_p95": 0.4,
+        "typology_p50": 5.1,
+        "typology_p95": 40.3,
+        "tadp_p95": 23.1
+      }
+    }
+  ],
+  "valkey_leaked_keys": 0,
+  "pacs002_rows_before": 46229,
+  "too_many_clients_errors": {
+    "tazama-tms-1": 0,
+    "tazama-ed-1": 0,
+    "tazama-tp-1": 0,
+    "tazama-tadp-1": 0
+  }
+}

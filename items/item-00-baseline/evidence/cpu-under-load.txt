@@ -1,0 +1,23 @@
+Per-container CPU sampled 6x during the ACTIVE 10 txn/s window of the baseline
+open-loop sweep (16 vCPU host). Sorted desc, top 6 each sample.
+The final sample landed in the drain window (load stopped) and is shown for contrast.
+
+111.58% tazama-tp-1  37.77% tazama-ed-1  34.32% tazama-nats-1  13.96% tazama-valkey-1  12.24% tazama-tadp-1   8.88% tazama-tms-1
+231.28% tazama-tp-1  31.42% tazama-nats-1 24.98% tazama-ed-1    11.30% tazama-valkey-1  10.97% tazama-tms-1   10.19% tazama-tadp-1
+154.32% tazama-tp-1  27.49% tazama-nats-1 26.92% tazama-ed-1    26.22% tazama-tadp-1    13.14% tazama-valkey-1  9.72% tazama-tms-1
+252.29% tazama-tp-1  29.00% tazama-nats-1 26.22% tazama-ed-1    23.41% tazama-tadp-1    13.67% tazama-valkey-1  8.42% tazama-tms-1
+215.89% tazama-tp-1  29.56% tazama-nats-1 27.55% tazama-ed-1    11.68% tazama-valkey-1  11.60% tazama-tadp-1    9.30% tazama-tms-1
+--- drain window (no load) ---
+  9.09% tazama-valkey-1 1.26% tazama-tp-1  0.43% tazama-ef-1  0.41% tazama-tadp-1  0.41% tazama-ed-1
+
+CONCLUSION: typology-processor is the binding constraint. It runs MAX_CPU=2, so
+it forks 2 workers and can consume at most ~200% CPU. It is observed at 231% and
+252%, i.e. SATURATED, at an arrival rate of only 10 txn/s. Every other service is
+below 40%. Total container CPU is well under the 1600% the host offers, so the
+host is not the limit -- TP's own worker cap is.
+
+Mechanism: TP's fan-in does MULTI[SADD, SMEMBERS] and protobuf-decodes the whole
+growing member set on EVERY rule result. For 34 rules that is sum(1..34) = 595
+decodes per transaction, or ~5,950 decodes/sec at 10 txn/s in one service.
+
+Memory corroborates: TP holds 731 MiB versus 50-190 MiB for every other service.

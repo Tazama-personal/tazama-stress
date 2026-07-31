@@ -1,0 +1,27 @@
+Per-container CPU at SUSTAINED 30 txn/s AFTER item-01 (TP MAX_CPU=8), 16 vCPU host.
+6 consecutive samples, top 6 each.
+
+364.72% tazama-tp-1  82.36% tazama-tms-1  80.59% tazama-nats-1  71.18% tazama-ed-1  36.66% tazama-tadp-1  19.15% tazama-valkey-1
+361.90% tazama-tp-1  83.21% tazama-tms-1  79.84% tazama-nats-1  76.64% tazama-ed-1  25.99% tazama-tadp-1  17.86% tazama-valkey-1
+324.45% tazama-tp-1  79.25% tazama-tms-1  72.30% tazama-nats-1  64.41% tazama-ed-1  23.64% tazama-tadp-1  16.36% tazama-valkey-1
+328.42% tazama-tp-1  80.35% tazama-tms-1  70.01% tazama-nats-1  65.04% tazama-ed-1  33.13% tazama-tadp-1  16.77% tazama-valkey-1
+365.91% tazama-tp-1  83.01% tazama-tms-1  74.76% tazama-nats-1  64.05% tazama-ed-1  25.55% tazama-tadp-1  15.68% tazama-valkey-1
+305.23% tazama-tp-1  84.60% tazama-tms-1  70.29% tazama-nats-1  66.15% tazama-ed-1  24.01% tazama-tadp-1  15.58% tazama-valkey-1
+
+.32 host : idle=35%  runq=10  ctxsw/s=44815
+.34 pg   : 214.45% cpu, 85 connections of 200 max
+
+READING (cap = MAX_CPU * 100%):
+  tp    305-366%  cap 800   -> NO LONGER SATURATED. item-01 worked; TP has headroom.
+  tms    79-85%   cap 200   -> headroom
+  nats   70-81%   cap n/a   -> ~0.75 core spent on -DVV debug+trace logging. Pure waste.
+  ed     64-77%   cap 100   -> APPROACHING ITS SINGLE-WORKER CEILING. Next constraint.
+  tadp   24-37%   cap 100   -> headroom for now
+  valkey 16-19%             -> fine
+
+Host still has 35% idle, so the machine is not the limit -- the remaining limits are
+per-service single-thread caps (ED, TADP) plus broker overhead (NATS -DVV).
+Postgres at 214% across 16 vCPU with 85/200 connections is comfortable.
+
+NEXT ACTIONS, in evidence order: item-02 remove NATS -DVV; item-03 raise MAX_CPU on
+ED and TADP; item-04 turn APM off on ED/TP/TADP/EF (still true) and NODE_ENV=production.

@@ -1,0 +1,77 @@
+{
+  "label": "valkey loglevel verbose->notice",
+  "item": "item-24-valkey-loglevel",
+  "mode": "open-loop rate sweep",
+  "headline": {
+    "qualified_tps": 0,
+    "lossless_tps": 108,
+    "overall_completion_pct": 100.0,
+    "total_submitted": 9180,
+    "total_evaluated": 9180
+  },
+  "gates": {
+    "completion_pct_min": 99.9,
+    "roundtrip_mean_ms_max": 200,
+    "metric": "mean"
+  },
+  "rates": [
+    {
+      "target_rate": 96,
+      "actual_rate": 95.84,
+      "submitted": 4320,
+      "evaluated": 4320,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 8.8,
+      "ingest_p95_ms": 26.3,
+      "roundtrip_ms": {
+        "n": 4320,
+        "mean": 392.3,
+        "p50": 69.1,
+        "p95": 2174.5,
+        "p99": 2589.4,
+        "max": 2966.6
+      },
+      "stage_ms": {
+        "dataprep_p95": 20.2,
+        "eventdirector_p95": 0.4,
+        "typology_p50": 3.0,
+        "typology_p95": 25.7,
+        "tadp_p95": 21.8
+      }
+    },
+    {
+      "target_rate": 108,
+      "actual_rate": 107.8,
+      "submitted": 4860,
+      "evaluated": 4860,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 13.3,
+      "ingest_p95_ms": 43.1,
+      "roundtrip_ms": {
+        "n": 4860,
+        "mean": 265.4,
+        "p50": 134.0,
+        "p95": 1284.2,
+        "p99": 1997.5,
+        "max": 2638.5
+      },
+      "stage_ms": {
+        "dataprep_p95": 36.0,
+        "eventdirector_p95": 0.5,
+        "typology_p50": 4.1,
+        "typology_p95": 25.7,
+        "tadp_p95": 24.4
+      }
+    }
+  ],
+  "valkey_leaked_keys": 0,
+  "pacs002_rows_before": 215977,
+  "too_many_clients_errors": {
+    "tazama-tms-1": 0,
+    "tazama-ed-1": 0,
+    "tazama-tp-1": 0,
+    "tazama-tadp-1": 0
+  }
+}

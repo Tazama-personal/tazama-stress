@@ -1,0 +1,202 @@
+{
+  "label": "item-08 \u00b7 APM off on hot path",
+  "item": "item-08-apm-off",
+  "mode": "open-loop rate sweep",
+  "headline": {
+    "qualified_tps": 48,
+    "lossless_tps": 48,
+    "overall_completion_pct": 100.0,
+    "total_submitted": 6300,
+    "total_evaluated": 6300
+  },
+  "gates": {
+    "completion_pct_min": 99.9,
+    "roundtrip_mean_ms_max": 200,
+    "metric": "mean"
+  },
+  "rates": [
+    {
+      "target_rate": 12,
+      "actual_rate": 11.98,
+      "submitted": 360,
+      "evaluated": 360,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 4.4,
+      "ingest_p95_ms": 6.1,
+      "roundtrip_ms": {
+        "n": 360,
+        "mean": 36.3,
+        "p50": 33.7,
+        "p95": 52.9,
+        "p99": 98.2,
+        "max": 181.1
+      },
+      "stage_ms": {
+        "dataprep_p95": 3.2,
+        "eventdirector_p95": 0.6,
+        "typology_p50": 2.1,
+        "typology_p95": 5.3,
+        "tadp_p95": 4.3
+      }
+    },
+    {
+      "target_rate": 18,
+      "actual_rate": 17.96,
+      "submitted": 540,
+      "evaluated": 540,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 4.0,
+      "ingest_p95_ms": 5.2,
+      "roundtrip_ms": {
+        "n": 540,
+        "mean": 29.9,
+        "p50": 28.7,
+        "p95": 37.7,
+        "p99": 53.2,
+        "max": 139.2
+      },
+      "stage_ms": {
+        "dataprep_p95": 2.6,
+        "eventdirector_p95": 0.4,
+        "typology_p50": 1.6,
+        "typology_p95": 3.2,
+        "tadp_p95": 3.5
+      }
+    },
+    {
+      "target_rate": 24,
+      "actual_rate": 23.96,
+      "submitted": 720,
+      "evaluated": 720,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 4.8,
+      "ingest_p95_ms": 7.1,
+      "roundtrip_ms": {
+        "n": 720,
+        "mean": 34.9,
+        "p50": 30.5,
+        "p95": 45.2,
+        "p99": 157.6,
+        "max": 351.2
+      },
+      "stage_ms": {
+        "dataprep_p95": 3.8,
+        "eventdirector_p95": 0.5,
+        "typology_p50": 1.7,
+        "typology_p95": 4.2,
+        "tadp_p95": 4.4
+      }
+    },
+    {
+      "target_rate": 30,
+      "actual_rate": 29.96,
+      "submitted": 900,
+      "evaluated": 900,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 4.6,
+      "ingest_p95_ms": 10.7,
+      "roundtrip_ms": {
+        "n": 900,
+        "mean": 37.7,
+        "p50": 30.6,
+        "p95": 65.7,
+        "p99": 200.5,
+        "max": 462.7
+      },
+      "stage_ms": {
+        "dataprep_p95": 5.7,
+        "eventdirector_p95": 0.4,
+        "typology_p50": 1.7,
+        "typology_p95": 4.2,
+        "tadp_p95": 8.6
+      }
+    },
+    {
+      "target_rate": 36,
+      "actual_rate": 35.94,
+      "submitted": 1080,
+      "evaluated": 1080,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 4.6,
+      "ingest_p95_ms": 12.1,
+      "roundtrip_ms": {
+        "n": 1080,
+        "mean": 43.3,
+        "p50": 31.2,
+        "p95": 83.3,
+        "p99": 348.4,
+        "max": 588.1
+      },
+      "stage_ms": {
+        "dataprep_p95": 7.1,
+        "eventdirector_p95": 0.5,
+        "typology_p50": 1.8,
+        "typology_p95": 4.8,
+        "tadp_p95": 11.3
+      }
+    },
+    {
+      "target_rate": 42,
+      "actual_rate": 41.95,
+      "submitted": 1260,
+      "evaluated": 1260,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 4.6,
+      "ingest_p95_ms": 10.8,
+      "roundtrip_ms": {
+        "n": 1260,
+        "mean": 45.2,
+        "p50": 32.0,
+        "p95": 77.0,
+        "p99": 351.2,
+        "max": 740.3
+      },
+      "stage_ms": {
+        "dataprep_p95": 6.6,
+        "eventdirector_p95": 0.5,
+        "typology_p50": 1.7,
+        "typology_p95": 6.7,
+        "tadp_p95": 12.0
+      }
+    },
+    {
+      "target_rate": 48,
+      "actual_rate": 47.94,
+      "submitted": 1440,
+      "evaluated": 1440,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 5.4,
+      "ingest_p95_ms": 17.2,
+      "roundtrip_ms": {
+        "n": 1440,
+        "mean": 73.6,
+        "p50": 39.0,
+        "p95": 177.3,
+        "p99": 862.3,
+        "max": 1340.9
+      },
+      "stage_ms": {
+        "dataprep_p95": 10.6,
+        "eventdirector_p95": 0.5,
+        "typology_p50": 1.9,
+        "typology_p95": 17.2,
+        "tadp_p95": 12.6
+      }
+    }
+  ],
+  "valkey_leaked_keys": 0,
+  "pacs002_rows_before": 39927,
+  "too_many_clients_errors": {
+    "tazama-tms-1": 0,
+    "tazama-ed-1": 0,
+    "tazama-tp-1": 0,
+    "tazama-tadp-1": 0
+  }
+}

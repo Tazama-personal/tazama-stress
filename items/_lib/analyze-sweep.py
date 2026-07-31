@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Turn an open-loop rate sweep into metrics.json.
+
+Round trip = evaluation.written_at - pacs002.ingest_at (same PostgreSQL clock,
+so skew-immune). Reports, per arrival rate: completion ratio, round-trip
+percentiles, and the internal prcgTm stage breakdown.
+"""
+import csv
+import json
+import os
+import sys
+
+
+def pct(v, q):
+    if not v:
+        return None
+    if len(v) == 1:
+        return round(v[0], 1)
+    return round(v[min(int(len(v) * q), len(v) - 1)], 1)
+
+
+def load(path, ncols):
+    out = {}
+    if not os.path.exists(path):
+        return out
+    with open(path, newline="") as fh:
+        for row in csv.reader(fh):
+            if len(row) < ncols or not row[0]:
+                continue
+            try:
+                out[row[0]] = [float(x) if x != "" else None for x in row[1:ncols]]
+            except ValueError:
+                pass
+    return out
+
+
+def main():
+    item_dir, label = sys.argv[1], sys.argv[2]
+    ev = os.path.join(item_dir, "evidence")
+    ingest = load(os.path.join(ev, "ingest_at.csv"), 2)
+    written = load(os.path.join(ev, "written_at.csv"), 6)
+
+    summ = {}
+    sp = os.path.join(ev, "rate_summary.psv")
+    if os.path.exists(sp):
+        for line in open(sp):
+            f = line.strip().split("|")
+            if len(f) >= 6 and f[0].isdigit():
+                summ[int(f[0])] = {
+                    "actual_rate": float(f[1]), "settled": int(f[2]),
+                    "http_errors": int(f[3]),
+                    "ingest_p50": None if f[4] == "null" else float(f[4]),
+                    "ingest_p95": None if f[5] == "null" else float(f[5]),
+                }
+
+    state = {}
+    p = os.path.join(ev, "state.txt")
+    if os.path.exists(p):
+        for line in open(p):
+            if "=" in line:
+                k, v = line.strip().split("=", 1)
+                state[k] = v
+    errors = {}
+    p = os.path.join(ev, "errors.txt")
+    if os.path.exists(p):
+        for line in open(p):
+            f = line.split()
+            if len(f) == 2 and "=" in f[1]:
+                # A blank value means the collecting SSH call returned nothing
+                # (e.g. the connection dropped). Record it as unknown rather than
+                # crashing and discarding an otherwise-complete run.
+                raw = f[1].split("=", 1)[1].strip()
+                errors[f[0]] = int(raw) if raw.isdigit() else None
+
+    # Fail loudly if evidence collection produced nothing -- an empty run must not
+    # be reported as a result.
+    total_ids = sum(
+        sum(1 for l in open(os.path.join(ev, f)) if l.strip())
+        for f in os.listdir(ev)
+        if f.startswith("msgids_R") and f.endswith(".txt")
+    )
+    if total_ids == 0:
+        print("\n  EVIDENCE COLLECTION FAILED: 0 msgIds captured.")
+        print("  The load run itself may have been fine -- check the sweep log.")
+        print("  Recover with: bash _lib/recollect.sh <item-dir> '<rates>'")
+        sys.exit(2)
+
+    rates = []
+    for f in sorted(os.listdir(ev)):
+        if not (f.startswith("msgids_R") and f.endswith(".txt")):
+            continue
+        r = int(f[len("msgids_R"):-4])
+        ids = [l.strip() for l in open(os.path.join(ev, f)) if l.strip()]
+        rts, dps, eds, typs, tadps = [], [], [], [], []
+        for m in ids:
+            w = written.get(m)
+            if not w:
+                continue
+            i = ingest.get(m)
+            if i and i[0] is not None and w[0] is not None:
+                rts.append((w[0] - i[0]) * 1000.0)
+            for lst, idx in ((dps, 1), (eds, 2), (typs, 3), (tadps, 4)):
+                if len(w) > idx and w[idx] is not None:
+                    lst.append(w[idx])
+        ev_n = sum(1 for m in ids if m in written)
+        for l in (rts, dps, eds, typs, tadps):
+            l.sort()
+        s = summ.get(r, {})
+        rates.append({
+            "target_rate": r,
+            "actual_rate": s.get("actual_rate"),
+            "submitted": len(ids),
+            "evaluated": ev_n,
+            "completion_pct": round(ev_n * 100.0 / len(ids), 1) if ids else None,
+            "http_errors": s.get("http_errors", 0),
+            "ingest_p50_ms": s.get("ingest_p50"),
+            "ingest_p95_ms": s.get("ingest_p95"),
+            "roundtrip_ms": {"n": len(rts),
+                             "mean": round(sum(rts) / len(rts), 1) if rts else None,
+                             "p50": pct(rts, .5), "p95": pct(rts, .95),
+                             "p99": pct(rts, .99), "max": pct(rts, 1.0)},
+            "stage_ms": {"dataprep_p95": pct(dps, .95), "eventdirector_p95": pct(eds, .95),
+                         "typology_p50": pct(typs, .5), "typology_p95": pct(typs, .95),
+                         "tadp_p95": pct(tadps, .95)},
+        })
+    rates.sort(key=lambda x: x["target_rate"])
+
+    GATE_RT, GATE_C = 200, 99.9
+    # SLA is an AVERAGE round trip under 200 ms, so gate on the mean. p95/p99 are
+    # still reported because a passing mean with a long tail is worth seeing.
+    ok = [r for r in rates
+          if (r["completion_pct"] or 0) >= GATE_C
+          and r["roundtrip_ms"]["mean"] is not None and r["roundtrip_ms"]["mean"] < GATE_RT]
+    qualified = max((r["target_rate"] for r in ok), default=0)
+    lossless = max(((r["target_rate"]) for r in rates if (r["completion_pct"] or 0) >= GATE_C), default=0)
+
+    tot_s = sum(r["submitted"] for r in rates)
+    tot_e = sum(r["evaluated"] for r in rates)
+    metrics = {
+        "label": label, "item": os.path.basename(item_dir.rstrip("/")),
+        "mode": "open-loop rate sweep",
+        "headline": {"qualified_tps": qualified, "lossless_tps": lossless,
+                     "overall_completion_pct": round(tot_e * 100.0 / tot_s, 1) if tot_s else None,
+                     "total_submitted": tot_s, "total_evaluated": tot_e},
+        "gates": {"completion_pct_min": GATE_C, "roundtrip_mean_ms_max": GATE_RT,
+                  "metric": "mean"},
+        "rates": rates,
+        "valkey_leaked_keys": int(state.get("valkey_leaked", 0) or 0),
+        "pacs002_rows_before": int(state.get("pacs002_rows_before", 0) or 0),
+        "too_many_clients_errors": errors,
+    }
+    with open(os.path.join(item_dir, "metrics.json"), "w") as fh:
+        json.dump(metrics, fh, indent=2)
+
+    print()
+    print(f"  RESULT: {label}   (open-loop)")
+    print(f"  {'rate':>5} {'actual':>7} {'sub':>5} {'eval':>5} {'compl':>7} "
+          f"{'RT mean':>9} {'RT p50':>9} {'RT p95':>9} {'RT p99':>9} {'typ p95':>8}")
+    print("  " + "-" * 92)
+    for r in rates:
+        rt = r["roundtrip_ms"]
+        flag = "  <-- SLA OK" if (rt["mean"] or 9e9) < GATE_RT and (r["completion_pct"] or 0) >= GATE_C else ""
+        print(f"  {r['target_rate']:>5} {str(r['actual_rate']):>7} {r['submitted']:>5} "
+              f"{r['evaluated']:>5} {str(r['completion_pct'])+'%':>7} "
+              f"{str(rt['mean']):>9} {str(rt['p50']):>9} {str(rt['p95']):>9} {str(rt['p99']):>9} "
+              f"{str(r['stage_ms']['typology_p95']):>8}{flag}")
+    print("  " + "-" * 92)
+    print(f"  MAX TPS meeting SLA (avg round trip < {GATE_RT}ms, completion >= {GATE_C}%): {qualified} txn/s")
+    print(f"  Lossless rate (completion>={GATE_C}%): {lossless} txn/s")
+    print(f"  Overall completion {metrics['headline']['overall_completion_pct']}% ({tot_e}/{tot_s})")
+    print(f"  True Valkey fan-in leaks: {metrics['valkey_leaked_keys']}  "
+          f"| too-many-clients: {sum(v for v in errors.values() if v is not None)}")
+    print()
+
+
+if __name__ == "__main__":
+    main()
