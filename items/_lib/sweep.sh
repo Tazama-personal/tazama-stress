@@ -115,7 +115,7 @@ for r in $RATES; do
       where (r->>'prcgTm')::numeric <> 4294967295) \
       select r->>'id', count(*), \
         round(avg((r->>'prcgTm')::numeric)/1e6,3), \
-        round((percentile_cont(0.95) within group (order by (r->>'prcgTm')::numeric))/1e6,3), \
+        round((percentile_cont(0.95) within group (order by (r->>'prcgTm')::numeric))::numeric/1e6,3), \
         round(max((r->>'prcgTm')::numeric)/1e6,3) \
       from rr group by 1 order by 3 desc) to stdout with csv"
   } | $S root@$PG "docker exec -i $PGCTR psql -U postgres -d evaluation -q" 2>/dev/null \
