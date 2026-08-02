@@ -1,0 +1,1053 @@
+{
+  "label": "TMS: collapse independent DB round trips",
+  "item": "item-32-tms-batched-writes",
+  "mode": "open-loop rate sweep",
+  "headline": {
+    "qualified_tps": 48,
+    "lossless_tps": 48,
+    "overall_completion_pct": 100.0,
+    "total_submitted": 3240,
+    "total_evaluated": 3240
+  },
+  "gates": {
+    "completion_pct_min": 99.9,
+    "roundtrip_mean_ms_max": 200,
+    "metric": "mean"
+  },
+  "rates": [
+    {
+      "target_rate": 24,
+      "actual_rate": 23.97,
+      "submitted": 1080,
+      "evaluated": 1080,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 4.9,
+      "ingest_p95_ms": 7.7,
+      "roundtrip_ms": {
+        "n": 1080,
+        "mean": 33.9,
+        "p50": 30.6,
+        "p95": 44.8,
+        "p99": 84.5,
+        "max": 379.9
+      },
+      "stage_ms": {
+        "dataprep_p95": 4.4,
+        "eventdirector_p95": 0.5,
+        "typology_p50": 1.5,
+        "typology_p95": 3.4,
+        "tadp_p95": 4.4
+      },
+      "services": {
+        "core": {
+          "containers": [
+            {
+              "container": "tazama-tp-1",
+              "cpu_sec": 54.6,
+              "cpu_ms_per_txn": 50.56
+            },
+            {
+              "container": "tazama-tms-1",
+              "cpu_sec": 12.41,
+              "cpu_ms_per_txn": 11.49
+            },
+            {
+              "container": "tazama-nats-1",
+              "cpu_sec": 10.4,
+              "cpu_ms_per_txn": 9.63
+            },
+            {
+              "container": "tazama-valkey-1",
+              "cpu_sec": 9.57,
+              "cpu_ms_per_txn": 8.86
+            },
+            {
+              "container": "tazama-ed-1",
+              "cpu_sec": 9.33,
+              "cpu_ms_per_txn": 8.64
+            },
+            {
+              "container": "tazama-tadp-1",
+              "cpu_sec": 3.69,
+              "cpu_ms_per_txn": 3.42
+            },
+            {
+              "container": "tazama-rule-007-1",
+              "cpu_sec": 2.65,
+              "cpu_ms_per_txn": 2.45
+            },
+            {
+              "container": "tazama-rule-010-1",
+              "cpu_sec": 2.24,
+              "cpu_ms_per_txn": 2.07
+            },
+            {
+              "container": "tazama-rule-020-1",
+              "cpu_sec": 2.22,
+              "cpu_ms_per_txn": 2.06
+            },
+            {
+              "container": "tazama-rule-011-1",
+              "cpu_sec": 2.2,
+              "cpu_ms_per_txn": 2.03
+            },
+            {
+              "container": "tazama-rule-048-1",
+              "cpu_sec": 2.2,
+              "cpu_ms_per_txn": 2.04
+            },
+            {
+              "container": "tazama-rule-074-1",
+              "cpu_sec": 2.19,
+              "cpu_ms_per_txn": 2.03
+            },
+            {
+              "container": "tazama-rule-054-1",
+              "cpu_sec": 2.17,
+              "cpu_ms_per_txn": 2.01
+            },
+            {
+              "container": "tazama-rule-024-1",
+              "cpu_sec": 2.16,
+              "cpu_ms_per_txn": 2.0
+            },
+            {
+              "container": "tazama-rule-021-1",
+              "cpu_sec": 2.16,
+              "cpu_ms_per_txn": 2.0
+            },
+            {
+              "container": "tazama-rule-001-1",
+              "cpu_sec": 2.15,
+              "cpu_ms_per_txn": 1.99
+            },
+            {
+              "container": "tazama-rule-075-1",
+              "cpu_sec": 2.13,
+              "cpu_ms_per_txn": 1.98
+            },
+            {
+              "container": "tazama-rule-026-1",
+              "cpu_sec": 2.13,
+              "cpu_ms_per_txn": 1.97
+            },
+            {
+              "container": "tazama-rule-008-1",
+              "cpu_sec": 2.12,
+              "cpu_ms_per_txn": 1.96
+            },
+            {
+              "container": "tazama-rule-063-1",
+              "cpu_sec": 2.12,
+              "cpu_ms_per_txn": 1.96
+            },
+            {
+              "container": "tazama-rule-027-1",
+              "cpu_sec": 2.12,
+              "cpu_ms_per_txn": 1.96
+            },
+            {
+              "container": "tazama-rule-003-1",
+              "cpu_sec": 2.11,
+              "cpu_ms_per_txn": 1.95
+            },
+            {
+              "container": "tazama-rule-006-1",
+              "cpu_sec": 2.11,
+              "cpu_ms_per_txn": 1.96
+            },
+            {
+              "container": "tazama-rule-018-1",
+              "cpu_sec": 2.09,
+              "cpu_ms_per_txn": 1.93
+            },
+            {
+              "container": "tazama-rule-025-1",
+              "cpu_sec": 2.09,
+              "cpu_ms_per_txn": 1.94
+            },
+            {
+              "container": "tazama-rule-016-1",
+              "cpu_sec": 2.09,
+              "cpu_ms_per_txn": 1.93
+            },
+            {
+              "container": "tazama-rule-045-1",
+              "cpu_sec": 2.08,
+              "cpu_ms_per_txn": 1.93
+            },
+            {
+              "container": "tazama-rule-002-1",
+              "cpu_sec": 2.08,
+              "cpu_ms_per_txn": 1.92
+            },
+            {
+              "container": "tazama-rule-004-1",
+              "cpu_sec": 2.06,
+              "cpu_ms_per_txn": 1.91
+            },
+            {
+              "container": "tazama-rule-078-1",
+              "cpu_sec": 2.06,
+              "cpu_ms_per_txn": 1.91
+            },
+            {
+              "container": "tazama-rule-076-1",
+              "cpu_sec": 2.06,
+              "cpu_ms_per_txn": 1.9
+            },
+            {
+              "container": "tazama-rule-044-1",
+              "cpu_sec": 2.06,
+              "cpu_ms_per_txn": 1.91
+            },
+            {
+              "container": "tazama-rule-028-1",
+              "cpu_sec": 2.05,
+              "cpu_ms_per_txn": 1.9
+            },
+            {
+              "container": "tazama-rule-017-1",
+              "cpu_sec": 2.05,
+              "cpu_ms_per_txn": 1.9
+            },
+            {
+              "container": "tazama-rule-090-1",
+              "cpu_sec": 2.05,
+              "cpu_ms_per_txn": 1.9
+            },
+            {
+              "container": "tazama-rule-083-1",
+              "cpu_sec": 2.0,
+              "cpu_ms_per_txn": 1.85
+            },
+            {
+              "container": "tazama-rule-030-1",
+              "cpu_sec": 1.98,
+              "cpu_ms_per_txn": 1.83
+            },
+            {
+              "container": "tazama-rule-084-1",
+              "cpu_sec": 1.98,
+              "cpu_ms_per_txn": 1.84
+            },
+            {
+              "container": "tazama-ef-1",
+              "cpu_sec": 1.93,
+              "cpu_ms_per_txn": 1.78
+            },
+            {
+              "container": "tazama-rule-091-1",
+              "cpu_sec": 1.36,
+              "cpu_ms_per_txn": 1.26
+            },
+            {
+              "container": "tazama-hasura-1",
+              "cpu_sec": 0.77,
+              "cpu_ms_per_txn": 0.71
+            },
+            {
+              "container": "tazama-postgres-1",
+              "cpu_sec": 0.69,
+              "cpu_ms_per_txn": 0.64
+            },
+            {
+              "container": "tazama-pgadmin-1",
+              "cpu_sec": 0.03,
+              "cpu_ms_per_txn": 0.03
+            },
+            {
+              "container": "tazama-admin-service-1",
+              "cpu_sec": 0.0,
+              "cpu_ms_per_txn": 0.0
+            }
+          ],
+          "host": {
+            "idle_pct": 71.3,
+            "busy_pct": 28.7,
+            "procs_running_end": 1,
+            "window_cpu_sec": 785.4
+          }
+        },
+        "pg": {
+          "containers": [
+            {
+              "container": "tazama-stack-postgres-1",
+              "cpu_sec": 39.58,
+              "cpu_ms_per_txn": 36.65
+            }
+          ],
+          "host": {
+            "idle_pct": 93.9,
+            "busy_pct": 6.1,
+            "procs_running_end": 1,
+            "window_cpu_sec": 789.2
+          }
+        },
+        "rules": [
+          {
+            "rule": "007@1.0.0",
+            "n": 1080,
+            "mean_ms": 6.316,
+            "p95_ms": 7.546,
+            "max_ms": 309.719
+          },
+          {
+            "rule": "024@1.0.0",
+            "n": 1080,
+            "mean_ms": 4.492,
+            "p95_ms": 6.32,
+            "max_ms": 195.879
+          },
+          {
+            "rule": "021@1.0.0",
+            "n": 1080,
+            "mean_ms": 4.396,
+            "p95_ms": 6.02,
+            "max_ms": 178.744
+          },
+          {
+            "rule": "026@1.0.0",
+            "n": 1080,
+            "mean_ms": 4.383,
+            "p95_ms": 6.199,
+            "max_ms": 166.983
+          },
+          {
+            "rule": "020@1.0.0",
+            "n": 1080,
+            "mean_ms": 4.256,
+            "p95_ms": 5.794,
+            "max_ms": 186.686
+          },
+          {
+            "rule": "001@1.0.0",
+            "n": 1080,
+            "mean_ms": 4.228,
+            "p95_ms": 5.658,
+            "max_ms": 186.033
+          },
+          {
+            "rule": "004@1.0.0",
+            "n": 1080,
+            "mean_ms": 4.177,
+            "p95_ms": 6.02,
+            "max_ms": 194.038
+          },
+          {
+            "rule": "054@1.0.0",
+            "n": 1080,
+            "mean_ms": 4.108,
+            "p95_ms": 5.871,
+            "max_ms": 205.41
+          },
+          {
+            "rule": "003@1.0.0",
+            "n": 1080,
+            "mean_ms": 4.087,
+            "p95_ms": 6.097,
+            "max_ms": 159.094
+          },
+          {
+            "rule": "027@1.0.0",
+            "n": 1080,
+            "mean_ms": 4.055,
+            "p95_ms": 5.705,
+            "max_ms": 191.255
+          },
+          {
+            "rule": "048@1.0.0",
+            "n": 1080,
+            "mean_ms": 4.053,
+            "p95_ms": 6.025,
+            "max_ms": 134.826
+          },
+          {
+            "rule": "018@1.0.0",
+            "n": 1080,
+            "mean_ms": 4.052,
+            "p95_ms": 5.932,
+            "max_ms": 146.862
+          },
+          {
+            "rule": "074@1.0.0",
+            "n": 1080,
+            "mean_ms": 4.007,
+            "p95_ms": 5.381,
+            "max_ms": 184.529
+          },
+          {
+            "rule": "090@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.882,
+            "p95_ms": 5.033,
+            "max_ms": 177.762
+          },
+          {
+            "rule": "063@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.843,
+            "p95_ms": 5.112,
+            "max_ms": 160.164
+          },
+          {
+            "rule": "006@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.817,
+            "p95_ms": 5.586,
+            "max_ms": 138.991
+          },
+          {
+            "rule": "025@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.805,
+            "p95_ms": 5.257,
+            "max_ms": 189.767
+          },
+          {
+            "rule": "010@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.551,
+            "p95_ms": 4.956,
+            "max_ms": 205.89
+          },
+          {
+            "rule": "017@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.519,
+            "p95_ms": 5.162,
+            "max_ms": 188.001
+          },
+          {
+            "rule": "016@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.489,
+            "p95_ms": 4.699,
+            "max_ms": 210.913
+          },
+          {
+            "rule": "008@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.425,
+            "p95_ms": 4.894,
+            "max_ms": 185.434
+          },
+          {
+            "rule": "075@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.384,
+            "p95_ms": 4.771,
+            "max_ms": 132.775
+          },
+          {
+            "rule": "045@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.333,
+            "p95_ms": 5.06,
+            "max_ms": 191.182
+          },
+          {
+            "rule": "002@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.278,
+            "p95_ms": 4.426,
+            "max_ms": 166.493
+          },
+          {
+            "rule": "011@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.258,
+            "p95_ms": 4.762,
+            "max_ms": 105.28
+          },
+          {
+            "rule": "028@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.148,
+            "p95_ms": 4.408,
+            "max_ms": 186.917
+          },
+          {
+            "rule": "044@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.11,
+            "p95_ms": 4.609,
+            "max_ms": 106.588
+          },
+          {
+            "rule": "078@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.05,
+            "p95_ms": 4.373,
+            "max_ms": 157.465
+          },
+          {
+            "rule": "076@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.029,
+            "p95_ms": 4.25,
+            "max_ms": 134.677
+          },
+          {
+            "rule": "030@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.016,
+            "p95_ms": 4.879,
+            "max_ms": 84.269
+          },
+          {
+            "rule": "084@1.0.0",
+            "n": 1080,
+            "mean_ms": 3.007,
+            "p95_ms": 4.121,
+            "max_ms": 162.949
+          },
+          {
+            "rule": "083@1.0.0",
+            "n": 1080,
+            "mean_ms": 2.99,
+            "p95_ms": 4.091,
+            "max_ms": 166.823
+          },
+          {
+            "rule": "EFRuP@1.0.0",
+            "n": 1080,
+            "mean_ms": 1.958,
+            "p95_ms": 4.522,
+            "max_ms": 11.927
+          },
+          {
+            "rule": "091@1.0.0",
+            "n": 1080,
+            "mean_ms": 0.167,
+            "p95_ms": 0.286,
+            "max_ms": 1.263
+          }
+        ],
+        "rules_total_mean_ms": 122.7
+      }
+    },
+    {
+      "target_rate": 48,
+      "actual_rate": 47.94,
+      "submitted": 2160,
+      "evaluated": 2160,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 5.3,
+      "ingest_p95_ms": 12.5,
+      "roundtrip_ms": {
+        "n": 2160,
+        "mean": 54.8,
+        "p50": 38.5,
+        "p95": 77.4,
+        "p99": 580.6,
+        "max": 983.1
+      },
+      "stage_ms": {
+        "dataprep_p95": 7.9,
+        "eventdirector_p95": 0.5,
+        "typology_p50": 1.7,
+        "typology_p95": 4.8,
+        "tadp_p95": 10.7
+      },
+      "services": {
+        "core": {
+          "containers": [
+            {
+              "container": "tazama-tp-1",
+              "cpu_sec": 101.7,
+              "cpu_ms_per_txn": 47.08
+            },
+            {
+              "container": "tazama-tms-1",
+              "cpu_sec": 21.18,
+              "cpu_ms_per_txn": 9.81
+            },
+            {
+              "container": "tazama-ed-1",
+              "cpu_sec": 19.46,
+              "cpu_ms_per_txn": 9.01
+            },
+            {
+              "container": "tazama-nats-1",
+              "cpu_sec": 19.27,
+              "cpu_ms_per_txn": 8.92
+            },
+            {
+              "container": "tazama-valkey-1",
+              "cpu_sec": 12.57,
+              "cpu_ms_per_txn": 5.82
+            },
+            {
+              "container": "tazama-tadp-1",
+              "cpu_sec": 7.97,
+              "cpu_ms_per_txn": 3.69
+            },
+            {
+              "container": "tazama-rule-007-1",
+              "cpu_sec": 5.2,
+              "cpu_ms_per_txn": 2.41
+            },
+            {
+              "container": "tazama-rule-010-1",
+              "cpu_sec": 4.79,
+              "cpu_ms_per_txn": 2.22
+            },
+            {
+              "container": "tazama-rule-020-1",
+              "cpu_sec": 4.79,
+              "cpu_ms_per_txn": 2.22
+            },
+            {
+              "container": "tazama-rule-011-1",
+              "cpu_sec": 4.78,
+              "cpu_ms_per_txn": 2.21
+            },
+            {
+              "container": "tazama-rule-048-1",
+              "cpu_sec": 4.74,
+              "cpu_ms_per_txn": 2.19
+            },
+            {
+              "container": "tazama-rule-075-1",
+              "cpu_sec": 4.67,
+              "cpu_ms_per_txn": 2.16
+            },
+            {
+              "container": "tazama-rule-054-1",
+              "cpu_sec": 4.64,
+              "cpu_ms_per_txn": 2.15
+            },
+            {
+              "container": "tazama-rule-063-1",
+              "cpu_sec": 4.53,
+              "cpu_ms_per_txn": 2.1
+            },
+            {
+              "container": "tazama-rule-021-1",
+              "cpu_sec": 4.49,
+              "cpu_ms_per_txn": 2.08
+            },
+            {
+              "container": "tazama-rule-024-1",
+              "cpu_sec": 4.38,
+              "cpu_ms_per_txn": 2.03
+            },
+            {
+              "container": "tazama-rule-026-1",
+              "cpu_sec": 4.33,
+              "cpu_ms_per_txn": 2.01
+            },
+            {
+              "container": "tazama-rule-018-1",
+              "cpu_sec": 4.31,
+              "cpu_ms_per_txn": 2.0
+            },
+            {
+              "container": "tazama-rule-003-1",
+              "cpu_sec": 4.29,
+              "cpu_ms_per_txn": 1.99
+            },
+            {
+              "container": "tazama-rule-006-1",
+              "cpu_sec": 4.23,
+              "cpu_ms_per_txn": 1.96
+            },
+            {
+              "container": "tazama-rule-074-1",
+              "cpu_sec": 4.21,
+              "cpu_ms_per_txn": 1.95
+            },
+            {
+              "container": "tazama-rule-001-1",
+              "cpu_sec": 4.21,
+              "cpu_ms_per_txn": 1.95
+            },
+            {
+              "container": "tazama-rule-008-1",
+              "cpu_sec": 4.18,
+              "cpu_ms_per_txn": 1.93
+            },
+            {
+              "container": "tazama-rule-004-1",
+              "cpu_sec": 4.16,
+              "cpu_ms_per_txn": 1.93
+            },
+            {
+              "container": "tazama-rule-002-1",
+              "cpu_sec": 4.16,
+              "cpu_ms_per_txn": 1.92
+            },
+            {
+              "container": "tazama-rule-025-1",
+              "cpu_sec": 4.15,
+              "cpu_ms_per_txn": 1.92
+            },
+            {
+              "container": "tazama-rule-076-1",
+              "cpu_sec": 4.13,
+              "cpu_ms_per_txn": 1.91
+            },
+            {
+              "container": "tazama-rule-027-1",
+              "cpu_sec": 4.13,
+              "cpu_ms_per_txn": 1.91
+            },
+            {
+              "container": "tazama-rule-078-1",
+              "cpu_sec": 4.09,
+              "cpu_ms_per_txn": 1.89
+            },
+            {
+              "container": "tazama-rule-090-1",
+              "cpu_sec": 4.09,
+              "cpu_ms_per_txn": 1.9
+            },
+            {
+              "container": "tazama-rule-016-1",
+              "cpu_sec": 4.08,
+              "cpu_ms_per_txn": 1.89
+            },
+            {
+              "container": "tazama-rule-045-1",
+              "cpu_sec": 4.05,
+              "cpu_ms_per_txn": 1.88
+            },
+            {
+              "container": "tazama-rule-044-1",
+              "cpu_sec": 4.04,
+              "cpu_ms_per_txn": 1.87
+            },
+            {
+              "container": "tazama-rule-030-1",
+              "cpu_sec": 4.01,
+              "cpu_ms_per_txn": 1.86
+            },
+            {
+              "container": "tazama-rule-017-1",
+              "cpu_sec": 3.98,
+              "cpu_ms_per_txn": 1.84
+            },
+            {
+              "container": "tazama-rule-028-1",
+              "cpu_sec": 3.97,
+              "cpu_ms_per_txn": 1.84
+            },
+            {
+              "container": "tazama-rule-083-1",
+              "cpu_sec": 3.89,
+              "cpu_ms_per_txn": 1.8
+            },
+            {
+              "container": "tazama-rule-084-1",
+              "cpu_sec": 3.8,
+              "cpu_ms_per_txn": 1.76
+            },
+            {
+              "container": "tazama-ef-1",
+              "cpu_sec": 3.79,
+              "cpu_ms_per_txn": 1.76
+            },
+            {
+              "container": "tazama-rule-091-1",
+              "cpu_sec": 2.69,
+              "cpu_ms_per_txn": 1.25
+            },
+            {
+              "container": "tazama-postgres-1",
+              "cpu_sec": 0.74,
+              "cpu_ms_per_txn": 0.34
+            },
+            {
+              "container": "tazama-hasura-1",
+              "cpu_sec": 0.65,
+              "cpu_ms_per_txn": 0.3
+            },
+            {
+              "container": "tazama-pgadmin-1",
+              "cpu_sec": 0.03,
+              "cpu_ms_per_txn": 0.01
+            },
+            {
+              "container": "tazama-admin-service-1",
+              "cpu_sec": 0.0,
+              "cpu_ms_per_txn": 0.0
+            }
+          ],
+          "host": {
+            "idle_pct": 47.1,
+            "busy_pct": 52.9,
+            "procs_running_end": 1,
+            "window_cpu_sec": 774.5
+          }
+        },
+        "pg": {
+          "containers": [
+            {
+              "container": "tazama-stack-postgres-1",
+              "cpu_sec": 96.43,
+              "cpu_ms_per_txn": 44.64
+            }
+          ],
+          "host": {
+            "idle_pct": 85.9,
+            "busy_pct": 14.1,
+            "procs_running_end": 2,
+            "window_cpu_sec": 782.4
+          }
+        },
+        "rules": [
+          {
+            "rule": "007@1.0.0",
+            "n": 2160,
+            "mean_ms": 7.735,
+            "p95_ms": 9.532,
+            "max_ms": 420.006
+          },
+          {
+            "rule": "020@1.0.0",
+            "n": 2160,
+            "mean_ms": 5.816,
+            "p95_ms": 8.331,
+            "max_ms": 362.941
+          },
+          {
+            "rule": "024@1.0.0",
+            "n": 2160,
+            "mean_ms": 5.757,
+            "p95_ms": 7.669,
+            "max_ms": 439.534
+          },
+          {
+            "rule": "026@1.0.0",
+            "n": 2160,
+            "mean_ms": 5.698,
+            "p95_ms": 7.77,
+            "max_ms": 370.547
+          },
+          {
+            "rule": "021@1.0.0",
+            "n": 2160,
+            "mean_ms": 5.691,
+            "p95_ms": 8.447,
+            "max_ms": 254.502
+          },
+          {
+            "rule": "048@1.0.0",
+            "n": 2160,
+            "mean_ms": 5.659,
+            "p95_ms": 8.051,
+            "max_ms": 367.867
+          },
+          {
+            "rule": "018@1.0.0",
+            "n": 2160,
+            "mean_ms": 5.629,
+            "p95_ms": 7.669,
+            "max_ms": 324.331
+          },
+          {
+            "rule": "006@1.0.0",
+            "n": 2160,
+            "mean_ms": 5.608,
+            "p95_ms": 8.319,
+            "max_ms": 399.332
+          },
+          {
+            "rule": "063@1.0.0",
+            "n": 2160,
+            "mean_ms": 5.587,
+            "p95_ms": 7.436,
+            "max_ms": 336.028
+          },
+          {
+            "rule": "054@1.0.0",
+            "n": 2160,
+            "mean_ms": 5.393,
+            "p95_ms": 8.209,
+            "max_ms": 433.18
+          },
+          {
+            "rule": "074@1.0.0",
+            "n": 2160,
+            "mean_ms": 5.154,
+            "p95_ms": 7.76,
+            "max_ms": 162.54
+          },
+          {
+            "rule": "075@1.0.0",
+            "n": 2160,
+            "mean_ms": 5.141,
+            "p95_ms": 7.52,
+            "max_ms": 373.608
+          },
+          {
+            "rule": "003@1.0.0",
+            "n": 2160,
+            "mean_ms": 5.083,
+            "p95_ms": 7.587,
+            "max_ms": 342.48
+          },
+          {
+            "rule": "004@1.0.0",
+            "n": 2160,
+            "mean_ms": 5.054,
+            "p95_ms": 7.566,
+            "max_ms": 288.42
+          },
+          {
+            "rule": "025@1.0.0",
+            "n": 2160,
+            "mean_ms": 4.961,
+            "p95_ms": 6.696,
+            "max_ms": 342.795
+          },
+          {
+            "rule": "001@1.0.0",
+            "n": 2160,
+            "mean_ms": 4.629,
+            "p95_ms": 7.186,
+            "max_ms": 265.47
+          },
+          {
+            "rule": "010@1.0.0",
+            "n": 2160,
+            "mean_ms": 4.607,
+            "p95_ms": 6.857,
+            "max_ms": 300.847
+          },
+          {
+            "rule": "011@1.0.0",
+            "n": 2160,
+            "mean_ms": 4.374,
+            "p95_ms": 6.962,
+            "max_ms": 306.352
+          },
+          {
+            "rule": "090@1.0.0",
+            "n": 2160,
+            "mean_ms": 4.331,
+            "p95_ms": 6.689,
+            "max_ms": 369.238
+          },
+          {
+            "rule": "016@1.0.0",
+            "n": 2160,
+            "mean_ms": 4.297,
+            "p95_ms": 6.227,
+            "max_ms": 452.99
+          },
+          {
+            "rule": "027@1.0.0",
+            "n": 2160,
+            "mean_ms": 4.189,
+            "p95_ms": 6.648,
+            "max_ms": 318.605
+          },
+          {
+            "rule": "045@1.0.0",
+            "n": 2160,
+            "mean_ms": 4.08,
+            "p95_ms": 6.202,
+            "max_ms": 401.065
+          },
+          {
+            "rule": "017@1.0.0",
+            "n": 2160,
+            "mean_ms": 3.973,
+            "p95_ms": 6.407,
+            "max_ms": 397.352
+          },
+          {
+            "rule": "008@1.0.0",
+            "n": 2160,
+            "mean_ms": 3.896,
+            "p95_ms": 6.519,
+            "max_ms": 327.071
+          },
+          {
+            "rule": "076@1.0.0",
+            "n": 2160,
+            "mean_ms": 3.874,
+            "p95_ms": 5.786,
+            "max_ms": 406.224
+          },
+          {
+            "rule": "030@1.0.0",
+            "n": 2160,
+            "mean_ms": 3.73,
+            "p95_ms": 6.263,
+            "max_ms": 376.761
+          },
+          {
+            "rule": "044@1.0.0",
+            "n": 2160,
+            "mean_ms": 3.586,
+            "p95_ms": 5.888,
+            "max_ms": 180.508
+          },
+          {
+            "rule": "002@1.0.0",
+            "n": 2160,
+            "mean_ms": 3.543,
+            "p95_ms": 6.014,
+            "max_ms": 332.474
+          },
+          {
+            "rule": "083@1.0.0",
+            "n": 2160,
+            "mean_ms": 3.392,
+            "p95_ms": 5.073,
+            "max_ms": 287.552
+          },
+          {
+            "rule": "078@1.0.0",
+            "n": 2160,
+            "mean_ms": 3.381,
+            "p95_ms": 5.307,
+            "max_ms": 373.148
+          },
+          {
+            "rule": "028@1.0.0",
+            "n": 2160,
+            "mean_ms": 3.243,
+            "p95_ms": 5.675,
+            "max_ms": 264.944
+          },
+          {
+            "rule": "084@1.0.0",
+            "n": 2160,
+            "mean_ms": 3.025,
+            "p95_ms": 5.209,
+            "max_ms": 271.218
+          },
+          {
+            "rule": "EFRuP@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.168,
+            "p95_ms": 5.517,
+            "max_ms": 37.217
+          },
+          {
+            "rule": "091@1.0.0",
+            "n": 2160,
+            "mean_ms": 0.169,
+            "p95_ms": 0.288,
+            "max_ms": 4.809
+          }
+        ],
+        "rules_total_mean_ms": 152.5
+      }
+    }
+  ],
+  "valkey_leaked_keys": 0,
+  "pacs002_rows_before": 301199,
+  "too_many_clients_errors": {
+    "tazama-tms-1": 0,
+    "tazama-ed-1": 1,
+    "tazama-tp-1": 50,
+    "tazama-tadp-1": 35
+  }
+}
