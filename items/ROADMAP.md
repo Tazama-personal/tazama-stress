@@ -36,7 +36,17 @@ per transaction, so it is directly comparable across services and across rates.
 
 ## Iteration 1 — `LOCAL_CACHE_ENABLED` on the 33 rule containers
 
-**Status: ready to run, blocked only on rig access.** Config-only, no build, no deploy.
+**Status: REFUTED on 2026-08-03, no sweep spent. See `item-29-rule-local-cache/`.**
+All 33 rule containers already carry `LOCAL_CACHE_ENABLED=true` and `LOCAL_CACHETTL=300`.
+The 33 configuration queries per transaction do not exist. Useful consequence: the
+243–289 % Postgres CPU measured in session 2 is *entirely* history queries and their
+planning, which raises the value of iteration 2 rather than lowering it.
+
+The reasoning below is kept because the hypothesis was sound and only the fact was wrong.
+
+<details><summary>Original hypothesis</summary>
+
+Config-only, no build, no deploy.
 
 **Why this is first.** `rule-executer` calls `databaseManager.getRuleConfig()` on **every
 single invocation** (`src/controllers/execute.ts:77`). In `frms-coe-lib`
@@ -101,6 +111,31 @@ flag was already set — and this iteration ends as a recorded negative result.
 **Risk:** rule configuration changes stop taking effect for up to `LOCAL_CACHETTL`
 seconds. Irrelevant for a perf rig; must be stated if it goes to production.
 
+</details>
+
+---
+
+## Iteration 1a — restore data volume (prerequisite, not an optimisation)
+
+**Status: running 2026-08-03.**
+
+The rig was found with **3 000 pacs002 rows**. The certified 84 txn/s was measured on
+**261–277 k**. Schema, indexes and the `ingest_at`/`written_at` instrumentation all
+survived, so the database was truncated rather than rebuilt — but every number measured
+at 3 k rows would be the documented ~30× optimistic trap (CONTINUE.md trap 1), because
+history-scanning rules would have nothing to scan.
+
+Restoring by driving real load (`_lib/fill-history.sh`, 257 k transactions at 100 txn/s,
+~55 min) rather than bulk SQL: six tables across two databases have to stay mutually
+consistent, with generated columns, foreign keys and the exact document shape the
+services write. The real ingestion path guarantees that; a hand-written `INSERT..SELECT`
+reproducing eight jsonb identifier substitutions per row would fail silently.
+
+Accounts are random during the fill, not hot. `generate-payloads.js` mints its hot pool
+fresh on every invocation, so hot accounts never carry cross-run history — what the volume
+actually buys is table size, index depth and planner statistics. `HOT_ACCOUNTS=50` belongs
+on the measurement run.
+
 ---
 
 ## Iteration 2 — named prepared statements in the rule tier
@@ -126,6 +161,20 @@ share before committing to 32 rule rebuilds.
 **Two rules need care:** `rule-008` mutates `query.text` with a conditional `LIMIT`, and
 `rule-078` switches text on `process.env.QUOTING`. Each needs two names, or a fixed choice
 at startup.
+
+**The rig was found still carrying item-28's shim (2026-08-03).** All 33 rule containers
+had `__pgAutoNamePatch` present in `/home/app/node_modules/pg/lib/index.js`, with no
+`.orig` backups. It lives in each container's writable layer, so it survives
+`docker restart`, is reverted by `docker compose up -d`, and — critically — **does not
+appear in `docker inspect`**, so no config snapshot would have shown it. A "baseline"
+measured in that state would silently have included the change being tested.
+
+`_lib/rule-pg-autoname.sh status|on|off` now makes the state visible and switchable, and
+`status` should be run before every sweep until this is either adopted or removed. `off`
+strips from the marker line rather than restoring a backup (there was none) and verifies
+the result with `node --check` before restarting.
+
+This turns iteration 2 into a clean A/B on one rig: strip → measure → apply → measure.
 
 **Prior attempt, item-28, is inconclusive — not a negative result.** That run reported
 28.7 % completion, but its evidence shows `too_many_clients` (201 on TP alone) and
