@@ -20,6 +20,14 @@ SSHCFG=${SSHCFG:-$HOME/.ssh/config.tazama}
 S="ssh -F $SSHCFG"
 NP='export PATH=/root/.nvm/versions/node/v22.15.1/bin:$PATH'
 EV="$ITEM_DIR/evidence"; mkdir -p "$EV"
+LIBDIR="$(cd "$(dirname "$0")" && pwd)"
+
+# Per-service CPU accounting. Pushed once, then invoked before/after each rate stage.
+# See cpu-snapshot.sh for why this reads cgroup counters instead of `docker stats`.
+for h in $CORE $PG; do
+  $S root@$h "cat > /tmp/cpu-snapshot.sh && chmod +x /tmp/cpu-snapshot.sh" \
+    < "$LIBDIR/cpu-snapshot.sh" 2>/dev/null
+done
 
 # Warm-up size. The old warm-up was `--rate 1 --duration 2` (~2 transactions), which is not
 # enough to warm 44 containers' JIT, pools and caches after a recreate. Consequence, seen in
@@ -59,8 +67,14 @@ OFF=$((WARM_N + 5))
 
 for r in $RATES; do
   echo "-- rate ${r} txn/s for ${DUR}s (offset $OFF) --"
+  # Snapshot CPU counters immediately either side of the load, NOT around the drain:
+  # the drain is idle by design and would dilute every per-service figure.
+  $S root@$CORE "/tmp/cpu-snapshot.sh" 2>/dev/null > "$EV/cpu_core_${r}_before.psv"
+  $S root@$PG   "/tmp/cpu-snapshot.sh" 2>/dev/null > "$EV/cpu_pg_${r}_before.psv"
   $S root@$LGHOST "$NP; cd $LG && node rate-driver.js --rate $r --duration $DUR \
     --payloads payloads.json --out runs/rate_${r}.json --offset $OFF 2>&1 | tail -2" | sed 's/^/     /'
+  $S root@$CORE "/tmp/cpu-snapshot.sh" 2>/dev/null > "$EV/cpu_core_${r}_after.psv"
+  $S root@$PG   "/tmp/cpu-snapshot.sh" 2>/dev/null > "$EV/cpu_pg_${r}_after.psv"
   OFF=$((OFF + r*DUR + 5))
   echo "     draining ${DRAIN}s"; sleep "$DRAIN"
 done
@@ -86,6 +100,29 @@ echo "    $(wc -l < "$EV/all_msgids.txt") msgIds"
 } | $S root@$PG "docker exec -i $PGCTR psql -U postgres -d evaluation -q" 2>/dev/null > "$EV/written_at.csv"
 echo "    ingest=$(wc -l < "$EV/ingest_at.csv") written=$(wc -l < "$EV/written_at.csv")"
 
+# Per-rule cost, per rate stage. Unnests EVERY typologyResult (not just [0]) and
+# de-duplicates, because a rule that appears in two typologies is written twice with
+# identical content and would otherwise be double-counted.
+# 4294967295 ns is the proto uint32 "never measured" sentinel -- excluded.
+for r in $RATES; do
+  [ -s "$EV/msgids_R${r}.txt" ] || continue
+  { echo "CREATE TEMP TABLE ids(id text);"; echo "COPY ids FROM STDIN;"
+    cat "$EV/msgids_R${r}.txt"; echo "\\."
+    echo "\\copy (with rr as (select distinct e.messageid, r from evaluation e \
+      join ids on ids.id=e.messageid, \
+      jsonb_array_elements(e.evaluation->'report'->'tadpResult'->'typologyResult') t, \
+      jsonb_array_elements(t->'ruleResults') r \
+      where (r->>'prcgTm')::numeric <> 4294967295) \
+      select r->>'id', count(*), \
+        round(avg((r->>'prcgTm')::numeric)/1e6,3), \
+        round((percentile_cont(0.95) within group (order by (r->>'prcgTm')::numeric))/1e6,3), \
+        round(max((r->>'prcgTm')::numeric)/1e6,3) \
+      from rr group by 1 order by 3 desc) to stdout with csv"
+  } | $S root@$PG "docker exec -i $PGCTR psql -U postgres -d evaluation -q" 2>/dev/null \
+    > "$EV/rules_R${r}.csv"
+  echo "    rules_R${r}=$(wc -l < "$EV/rules_R${r}.csv") rules"
+done
+
 VK_AFTER=$($S root@$CORE "$LEAKQ" 2>/dev/null | tr -d '\r' | tail -1)
 { echo "valkey_before=$VK_BEFORE"; echo "valkey_after=$VK_AFTER"
   echo "valkey_leaked=$((VK_AFTER - VK_BEFORE))"; echo "pacs002_rows_before=$ROWS_BEFORE"
@@ -102,4 +139,9 @@ for c in tazama-tms-1 tazama-ed-1 tazama-tp-1 tazama-tadp-1; do
   echo "$c too_many_clients=$n"
 done > "$EV/errors.txt"
 
-python3 "$(dirname "$0")/analyze-sweep.py" "$ITEM_DIR" "$LABEL"
+python3 "$LIBDIR/analyze-sweep.py" "$ITEM_DIR" "$LABEL" || exit $?
+# Every run leaves a readable report behind, not just a metrics.json.
+BASELINE=${BASELINE:-$(dirname "$ITEM_DIR")/item-00-baseline}
+node "$LIBDIR/report-md.js" "$ITEM_DIR" "$BASELINE" --write
+node "$LIBDIR/report.js" "$ITEM_DIR" "$BASELINE" >/dev/null 2>&1 \
+  && echo "    report.html written"

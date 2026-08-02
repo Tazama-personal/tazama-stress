@@ -4,7 +4,14 @@ Performance work on a Tazama 3.0.0 deployment. Read this top to bottom before to
 anything; several of the obvious moves have already been tried and measured, and two of the
 numbers you'll find elsewhere in the repo were wrong before being corrected.
 
-Last worked: **2026-07-30** (second session — see `OPTIMIZATION-PLAN.md`).
+Last worked: **2026-08-02** (third session).
+
+> **Session 3 starts at `items/ROADMAP.md`.** It carries the iteration plan, the new
+> per-service instrumentation, and the reason item-28 is inconclusive rather than a
+> negative result. Session 2's tracker is `OPTIMIZATION-PLAN.md`.
+>
+> **Rig access is currently down** — no node on the tailnet advertises `10.10.80.0/24`
+> any more, so all three hosts are unreachable on every port. See §2.
 
 ---
 
@@ -84,6 +91,17 @@ scp -F ~/.ssh/config.tazama file pg:/tmp/
 > **Do not open a new SSH session per metric sample.** Doing that tripped port-22 rate limiting
 > and locked us out of `.32`/`.34` for ~15 minutes. `ControlMaster` in that config reuses one
 > connection; a whole measurement run should cost 3 handshakes, not hundreds.
+
+> **Currently broken (2026-08-02).** `tailscale status --json` shows **no peer advertising
+> `10.10.80.0/24`** — the subnet router is gone from the tailnet, not merely offline — and
+> the local prefs have `RouteAll=false` (accept-routes off) with an exit node engaged.
+> Both need fixing before anything here can be measured:
+> ```bash
+> tailscale status --json | python3 -c "import json,sys; d=json.load(sys.stdin); \
+>   print([(p['HostName'], p['Online'], p.get('AllowedIPs')) for p in d['Peer'].values() \
+>          if any(i.startswith('10.10.80') for i in (p.get('AllowedIPs') or []))])"
+> tailscale set --accept-routes    # necessary, but not sufficient without a router
+> ```
 
 **Connectivity is unreliable.** The Tailscale subnet route for `10.10.80.0/24` dropped twice
 mid-session. Signature: *all three hosts unreachable on **every** port including app ports*,

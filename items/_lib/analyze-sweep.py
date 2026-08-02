@@ -35,6 +35,80 @@ def load(path, ncols):
     return out
 
 
+def read_snapshot(path):
+    """Parse one cpu-snapshot.sh dump into ({container: usec}, host tuple)."""
+    ctr, host = {}, None
+    if not os.path.exists(path):
+        return ctr, host
+    for line in open(path):
+        f = line.strip().split("|")
+        if len(f) == 3 and f[0] == "ctr":
+            try:
+                ctr[f[1]] = int(f[2])
+            except ValueError:
+                pass
+        elif len(f) == 4 and f[0] == "host":
+            try:
+                host = (int(f[1]), int(f[2]), int(f[3]))
+            except ValueError:
+                pass
+    return ctr, host
+
+
+def cpu_delta(ev, hostkey, rate, txns):
+    """CPU actually consumed by each container during one rate stage.
+
+    Cumulative counters differenced across the load window, so this is
+    CPU-seconds spent, not an instantaneous sample. Divided by the number of
+    transactions it becomes the per-service cost per transaction -- the figure
+    that decides which service is worth optimising next.
+    """
+    b, hb = read_snapshot(os.path.join(ev, f"cpu_{hostkey}_{rate}_before.psv"))
+    a, ha = read_snapshot(os.path.join(ev, f"cpu_{hostkey}_{rate}_after.psv"))
+    if not b or not a:
+        return None
+    rows = []
+    for name, after in a.items():
+        before = b.get(name)
+        if before is None or after < before:
+            continue
+        sec = (after - before) / 1e6
+        rows.append({
+            "container": name,
+            "cpu_sec": round(sec, 2),
+            "cpu_ms_per_txn": round(sec * 1000.0 / txns, 2) if txns else None,
+        })
+    rows.sort(key=lambda x: -x["cpu_sec"])
+    out = {"containers": rows}
+    if hb and ha and ha[1] > hb[1]:
+        d_idle, d_tot = ha[0] - hb[0], ha[1] - hb[1]
+        out["host"] = {
+            "idle_pct": round(d_idle * 100.0 / d_tot, 1),
+            "busy_pct": round((d_tot - d_idle) * 100.0 / d_tot, 1),
+            "procs_running_end": ha[2],
+            "window_cpu_sec": round(d_tot / 100.0, 1),
+        }
+    return out
+
+
+def read_rules(ev, rate):
+    p = os.path.join(ev, f"rules_R{rate}.csv")
+    if not os.path.exists(p):
+        return None
+    rows = []
+    for row in csv.reader(open(p, newline="")):
+        if len(row) < 5 or not row[0]:
+            continue
+        try:
+            rows.append({"rule": row[0], "n": int(row[1]),
+                         "mean_ms": float(row[2]), "p95_ms": float(row[3]),
+                         "max_ms": float(row[4])})
+        except ValueError:
+            pass
+    rows.sort(key=lambda x: -x["mean_ms"])
+    return rows or None
+
+
 def main():
     item_dir, label = sys.argv[1], sys.argv[2]
     ev = os.path.join(item_dir, "evidence")
@@ -107,6 +181,17 @@ def main():
         for l in (rts, dps, eds, typs, tadps):
             l.sort()
         s = summ.get(r, {})
+        # Per-service attribution for this stage. Denominator is transactions
+        # actually completed, so cpu_ms_per_txn stays honest when completion < 100%.
+        services = {}
+        for hk in ("core", "pg"):
+            d = cpu_delta(ev, hk, r, ev_n or len(ids))
+            if d:
+                services[hk] = d
+        rule_rows = read_rules(ev, r)
+        if rule_rows:
+            services["rules"] = rule_rows
+            services["rules_total_mean_ms"] = round(sum(x["mean_ms"] for x in rule_rows), 1)
         rates.append({
             "target_rate": r,
             "actual_rate": s.get("actual_rate"),
@@ -123,6 +208,7 @@ def main():
             "stage_ms": {"dataprep_p95": pct(dps, .95), "eventdirector_p95": pct(eds, .95),
                          "typology_p50": pct(typs, .5), "typology_p95": pct(typs, .95),
                          "tadp_p95": pct(tadps, .95)},
+            "services": services or None,
         })
     rates.sort(key=lambda x: x["target_rate"])
 
