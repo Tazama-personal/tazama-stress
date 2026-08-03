@@ -142,6 +142,6 @@ done > "$EV/errors.txt"
 python3 "$LIBDIR/analyze-sweep.py" "$ITEM_DIR" "$LABEL" || exit $?
 # Every run leaves a readable report behind, not just a metrics.json.
 BASELINE=${BASELINE:-$(dirname "$ITEM_DIR")/item-00-baseline}
+# Charts first: REPORT.md links them, so they must exist when it is written.
+python3 "$LIBDIR/charts.py" "$ITEM_DIR" "$BASELINE" 2>/dev/null | sed 's/^/    charts: /'
 node "$LIBDIR/report-md.js" "$ITEM_DIR" "$BASELINE" --write
-node "$LIBDIR/report.js" "$ITEM_DIR" "$BASELINE" >/dev/null 2>&1 \
-  && echo "    report.html written"

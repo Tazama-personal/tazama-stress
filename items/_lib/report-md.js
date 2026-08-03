@@ -5,14 +5,10 @@
 //   node report-md.js <item-dir> [baseline-dir] > <item-dir>/REPORT.md
 //   node report-md.js <item-dir> --write            (writes REPORT.md in place)
 //
-// Charts are of two kinds, deliberately:
-//   * mermaid xychart  -- GitHub, the VS Code preview and the artifact renderer
-//                         all draw these natively, so the trend lines are real graphs.
-//   * unicode bars     -- inside fenced code blocks, for the per-service and
-//                         per-rule breakdowns. These survive anywhere, including
-//                         a terminal, and a 33-row rule chart is unreadable as
-//                         an xychart anyway.
-// Nothing here fetches over the network.
+// Charts are PNGs rendered by _lib/charts.py and linked from the markdown, so an
+// iteration leaves images you can open or paste rather than a page you must serve.
+// Unicode bars are kept alongside them for the per-service and per-rule tables:
+// they survive in a terminal, in a diff, and anywhere the images are not loaded.
 
 const fs = require('fs');
 const path = require('path');
@@ -73,6 +69,29 @@ function barChart(rows, { label, value, unit = 'ms', width = 40, limit = 0 }) {
 const h = M.headline || {};
 P(`# ${M.item} — ${M.label}`);
 P();
+
+// Charts are PNGs on disk next to this file, written by _lib/charts.py before
+// this runs. Referenced rather than inlined so the markdown stays readable as
+// text and the images can be opened or pasted on their own.
+const charts = (() => {
+  try { return fs.readdirSync(path.join(itemDir, 'charts')).filter((f) => f.endsWith('.png')); }
+  catch { return []; }
+})();
+const chartOrder = ['latency.png', 'services.png', 'rules.png', 'stages.png'];
+const chartTitle = {
+  'latency.png': 'Latency vs arrival rate',
+  'services.png': 'CPU per service, per transaction',
+  'rules.png': 'Per-rule processing time',
+  'stages.png': 'Pipeline stages (p95)',
+};
+if (charts.length) {
+  for (const c of chartOrder.filter((c) => charts.includes(c))) {
+    P(`### ${chartTitle[c]}`);
+    P();
+    P(`![${chartTitle[c]}](charts/${c})`);
+    P();
+  }
+}
 P(`> Open-loop rate sweep. Round trip = \`evaluation.written_at − raw_history.pacs002.ingest_at\`,`);
 P(`> both stamped by the same PostgreSQL clock. Gate: **mean round trip < ${M.gates?.roundtrip_mean_ms_max ?? 200} ms**`);
 P(`> **and completion ≥ ${M.gates?.completion_pct_min ?? 99.9} %**.`);
@@ -118,22 +137,6 @@ for (const r of rates) {
     + `${pass ? '✅ pass' : '❌ fail'} |`);
 }
 P();
-
-if (rates.length > 1) {
-  const gate = M.gates?.roundtrip_mean_ms_max ?? 200;
-  const maxY = Math.max(gate * 1.2, ...rates.map((r) => r.roundtrip_ms?.mean || 0)) * 1.1;
-  P('```mermaid');
-  P('xychart-beta');
-  P(`    title "Mean round trip vs arrival rate (gate ${gate} ms)"`);
-  P(`    x-axis "arrival rate (txn/s)" [${rates.map((r) => `"${r.target_rate}"`).join(', ')}]`);
-  P(`    y-axis "mean round trip (ms)" 0 --> ${Math.ceil(maxY)}`);
-  P(`    line [${rates.map((r) => (r.roundtrip_ms?.mean ?? 0).toFixed(1)).join(', ')}]`);
-  P(`    bar [${rates.map(() => gate).join(', ')}]`);
-  P('```');
-  P();
-  P(`*Line = measured mean. Flat bars = the ${gate} ms gate.*`);
-  P();
-}
 
 // ── per-service breakdown ──────────────────────────────────────────────────
 // Chosen at the highest rate that still passed the gate; if none passed, the
