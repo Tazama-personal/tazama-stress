@@ -319,34 +319,35 @@ of response timing. A closed-loop driver can only ever push the system into over
 
 ## 8. What to do next, in evidence order
 
-### #1 — Named prepared statements (in progress at end of session 3)
+### #1 — Absorb the fan-in burst, THEN re-try prepared statements
 
-**The evidence.** Per-transaction Postgres cost grows superlinearly with rate, which it
-should not — the work per transaction is identical:
+**Prepared statements were measured in session 3 and reverted — but they are the right fix
+in the wrong order.** `items/item-40-prepared-stmts/` has the detail. Every component
+improved: Postgres CPU-ms/txn 41.69 → 23.90 at 84 txn/s (−43 %), Σ33 rules' `prcgTm`
+154.2 → 124.8 ms, 32 of 33 rules faster, core run queue at 108 txn/s **18 → 1**, and
+108 txn/s went 5431 → **802 ms**. It is the only change that materially improves 108.
 
-| | 84 txn/s | 96 txn/s | 108 txn/s |
-|---|---|---|---|
-| Postgres CPU-ms/txn | 41.7 | 59.1 | **76.4** |
-| core run queue | 2 | 1 | **18** |
-| TMS dataprep p95 | 10.6 ms | 20.6 | **38.0 ms** |
+End-to-end latency still got worse (84: 52.9 → 121.4 ms; 96: 114.3 → 145.5 ms), because
+**TP's CPU stayed flat at ~30 ms/txn while its stage time quadrupled, 6.7 → 25.6 ms p95.**
+Flat CPU with quadrupled stage time is queueing, not work: rules finishing 19 % sooner
+deliver all 34 results to the typology processor in a tighter burst, and TP is the
+bottleneck service with the least slack to absorb it. Speeding up the fan-out concentrated
+the fan-in.
 
-**83 % more DB cost per transaction for 29 % more rate.** Volume cannot explain it — the
-three stages are minutes apart and add ~1.5 % of rows.
+So the ordering is: give the fan-in room first, then re-apply
+`_lib/rule-pg-autoname.sh on`. Candidates, in rough order of cheapness:
 
-Measured directly on this rig, same query: planning **1.63–1.84 ms** unnamed versus
-**0.15–0.20 ms** prepared, against ~1.3 ms execution. **Planning costs more than the
-query**, ~34 times per transaction — plausibly 40–50 of Postgres's 76 ms.
+- **TP worker capacity** — `MAX_CPU` above 8. Note an env change requires a recreate, which
+  **wipes both shims** (§4); re-apply and re-verify after.
+- **The Valkey serialisation point** — TP issues 35 `SADD`+`SCARD` per transaction against
+  a single-threaded Valkey. Under a concentrated burst that is a plausible queue, and it is
+  measurable directly with `valkey-cli CONFIG RESETSTAT` + `INFO commandstats`.
+- **TP's residual ~30 CPU-ms/txn** — see #3.
 
-`_lib/rule-pg-autoname.sh on` applies it without rebuilding anything, and it composes
-correctly with the pool shim (verified: pool max stays 4, wrapper installs on the shared
-prototype, `instanceof` preserved). **item-28 tried this and is inconclusive, not negative**
-— that run had 201 `too many clients`, a 3000-row database and an empty config snapshot; it
-measured a broken environment. Re-run it properly against `item-38` as control.
-
-If it wins, do it properly upstream: a `name:` on each rule's query object, as the deployed
-`rule-011` fork already does. Two rules need care — `rule-008` mutates `query.text` with a
-conditional `LIMIT`, and `rule-078` switches text on `process.env.QUOTING`. Each needs two
-names, or a fixed choice at startup.
+If prepared statements are eventually kept, do them properly upstream: a `name:` on each
+rule's query object, as the deployed `rule-011` fork already does. Two rules need care —
+`rule-008` mutates `query.text` with a conditional `LIMIT`, `rule-078` switches text on
+`process.env.QUOTING`. Each needs two names, or a fixed choice at startup.
 
 ### #2 — Publish `frms-coe-lib` and rebuild (makes the ceiling durable)
 
@@ -400,6 +401,13 @@ saturated → 35 ms once APM was off). It found the connection pool in session 3
 The complementary one: **when one stage dominates, check whether the query is scanning.**
 That is how rule-007 at 1942 ms turned out to be a JSONB-path full scan of a 192 k-row table.
 
-And the newest: **a per-transaction cost that grows with rate is contention, not work.**
-Postgres going 41.7 → 76.4 CPU-ms/txn from 84 to 108 txn/s is what put #1 at the top of the
-list.
+And two more from session 3:
+
+**A per-transaction cost that grows with rate is contention, not work.** Postgres going
+41.7 → 76.4 CPU-ms/txn from 84 to 108 txn/s is what put prepared statements top of the list
+— correctly; naming the statements removed it.
+
+**Flat CPU with a growing stage time is queueing, and CPU accounting cannot see it.**
+`cpu_ms_per_txn` fell across the board in item-40 while the metric got worse. It found the
+TP fan-in win and was blind to both the connection pool and this. Always read the stage
+timings beside it.
