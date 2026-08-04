@@ -155,6 +155,82 @@ only when all 34 rules answer, so its latency is the **maximum of 34 draws**. At
 6 txn/s the slowest rule averaged 3.7 ms with a max of 241.6 ms. One rule's
 1-in-1000 stall is a transaction's 1-in-30 stall.
 
+## What 100 txn/s would require
+
+Measured at 18 txn/s: **322 CPU-ms per transaction** on the core host, 43.4 % busy
+of 16 cores.
+
+| | |
+|---|---|
+| cores needed at 18 txn/s | 5.8 |
+| cores needed at 100 txn/s | **32.2** |
+| host has | **16** |
+| required reduction | **2.0x CPU per transaction** |
+
+That is before latency: the p99 cliff at 24 txn/s arrives while the host is only
+57 % busy, so transit and queueing break first and CPU second.
+
+Where the CPU is, at 18 txn/s:
+
+```
+tp        122.76 ms/txn    <- 38% of everything
+33 rules   ~85 combined
+tadp       37.92
+ed         27.22
+nats       17.74
+valkey     11.13
+```
+
+**100 txn/s is not reachable on this hardware with 31 typologies without a
+structural change.** The three honest levers:
+
+1. **Halve TP + TADProc** (161 of 322 ms). The batching change below is the
+   largest single step and is worth perhaps 20-25 % on its own -- not 2x.
+2. **Fewer typologies.** Cost scales with typology count: the same code and the
+   same rules cost 24.8 CPU-ms/txn in TP on a 1-typology map and 122.76 on the
+   31-typology map. This is the only lever with 2x in it, and it is a business
+   decision, not an engineering one.
+3. **More cores.** 32 cores would fit 100 txn/s at today's per-transaction cost.
+
+## Where the latency actually goes
+
+At 18 txn/s a 59.4 ms transaction, fully accounted:
+
+| component | ms | how measured |
+|---|---:|---|
+| service processing, all 4 stages | 16.3 | `prcgTm` per stage |
+| waiting for the slowest of 34 rules | 10.8 | max per-rule `prcgTm`, averaged |
+| **message transit and queueing** | **~32** | the remainder |
+
+**Transit is larger than all service processing combined.** That is why repeatedly
+reducing service CPU never moved latency, and it is the finding that should drive
+the next iteration.
+
+## Next change, designed and evidenced but NOT shipped
+
+**Batch TP's typology sends.** TP emits one NATS message per completed typology --
+up to 31 per transaction, each re-sending the transaction, the network map and the
+DataCache. On the production map the last arriving rule completes most typologies
+at once, so they can go in one message.
+
+Design, already prototyped and then reverted to keep the repos green:
+
+- TP: collect completed typologies in `evaluateTypologySendRequest`, send once as
+  `typologyResults: []`.
+- TADProc: `Array.isArray(parsedReq.typologyResults) ? ... : [parsedReq.typologyResult]`,
+  then loop the existing per-typology path. Valkey accumulation and the
+  completeness check are unchanged -- 31 deliveries become 31 iterations inside
+  one delivery. TADProc's own tests pass with this (15/15).
+
+**Why it was not shipped:** it changes the TP -> TADProc message contract, and 16
+TP tests assert the old per-message shape. Updating them is not mechanical -- the
+multi-typology cases index by *message* today and would index by *array element*.
+That work should not be rushed: the last clever TP change made in a hurry silently
+dropped half of all verdicts and was only caught by a completion check.
+
+Expected: ~30 fewer messages of ~5.5 KB per transaction, hitting TP (encode),
+TADProc (decode) and NATS simultaneously -- three of the top four CPU consumers.
+
 ## Queued work, in evidence order
 
 0. **Per-rule tail is now the whole problem.** Capture the slowest individual
