@@ -27,6 +27,32 @@ Last measurement of item-set-001, production map, max gate:
 
 **Qualified: 0 txn/s.** Not one rate meets max < 200 ms.
 
+### Superseded by item-02: qualified is now 12 txn/s
+
+Valkey had RDB snapshotting on (`save 3600 1 300 100 60 10000`). At 6 txn/s the
+platform issues ~210 Valkey writes/second, so the 10,000-change threshold was
+crossed every ~48 s and BGSAVE fired roughly every minute under any load: a 23 ms
+fork pause on a single-threaded server, then 2 s of child writing 61 MB with
+copy-on-write faults throughout. Every transaction touches Valkey ~34 times, so
+the stall multiplied into transaction latency while affecting too few
+transactions to move the mean -- which is exactly why the tail was
+time-triggered rather than load-proportional.
+
+Found by the IO chart on its first run: one bar, Valkey writing 440 KB per
+transaction, every Node service at zero block IO.
+
+`CONFIG SET save ""`, reproducible over two runs:
+
+| rate | max, run 1 | max, run 2 | |
+|---:|---:|---:|:--|
+| 6/s | 168.2 ms | — | ✅ |
+| **12/s** | **185.2 ms** | **187.2 ms** | ✅ **certified** |
+| 18/s | 438.1 ms | 517.4 ms | ❌ |
+| 24/s | 340.1 ms | 683.9 ms | ❌ |
+
+**Runtime-only change** -- a Valkey recreate restores the default. Persist it to
+the compose file before relying on it.
+
 Two facts shape everything from here:
 
 **The mean is flat at ~68 ms from 6 to 18 txn/s.** The pipeline is not queueing
@@ -88,7 +114,34 @@ above 100 % as an artifact when a run loses work.
 Verify both shims before every sweep — a `docker compose up -d` wipes them and
 they do not appear in `docker inspect`.
 
+## The 12 -> 18 cliff, and where the remaining time goes
+
+Between 12 and 18 txn/s, max goes 187 -> 517 ms and p99 goes 123 -> 351 ms, while
+**every measured quantity stays flat**:
+
+| | 12/s | 18/s |
+|---|---:|---:|
+| TP CPU-ms/txn | 129.6 | 122.1 |
+| TADProc CPU-ms/txn | 54.7 | 54.1 |
+| TP memory | 814.2 MB | 814.4 MB |
+| stages summed | 14.7 ms | 19.2 ms |
+| **round trip mean** | **64.4 ms** | **73.5 ms** |
+
+Stages account for 19 ms of a 73 ms mean: **74 % of every transaction is
+unattributed to any measured stage**, at both rates. That remainder is the rule
+fan-out -- which is not a stage -- plus NATS transit and queueing.
+
+For a MAX-based gate the arithmetic is the whole problem: a transaction completes
+only when all 34 rules answer, so its latency is the **maximum of 34 draws**. At
+6 txn/s the slowest rule averaged 3.7 ms with a max of 241.6 ms. One rule's
+1-in-1000 stall is a transaction's 1-in-30 stall.
+
 ## Queued work, in evidence order
+
+0. **Per-rule tail is now the whole problem.** Capture the slowest individual
+   transactions and identify which rule stalled and why. Candidates: V8 major GC
+   in a rule process, a cold Postgres buffer read, a pool checkout wait. None
+   appear in CPU, memory or stage instrumentation as currently collected.
 
 1. **Find the serialisation point.** At 24–30 txn/s latency goes 105 → 786 →
    7,776 ms while no service exceeds 41 % of its assigned CPU and the host sits at
