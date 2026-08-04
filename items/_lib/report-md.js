@@ -20,7 +20,7 @@ if (!itemDir) {
   console.error('usage: report-md.js <item-dir> [baseline-dir] [--write]');
   process.exit(1);
 }
-const baseDir = args[1] || path.join(path.dirname(path.resolve(itemDir)), 'item-00-baseline');
+const baseDir = args[1] || itemDir;
 
 const read = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch { return null; } };
 const readJSON = (p) => { const s = read(p); return s ? JSON.parse(s) : null; };
@@ -77,10 +77,12 @@ const charts = (() => {
   try { return fs.readdirSync(path.join(itemDir, 'charts')).filter((f) => f.endsWith('.png')); }
   catch { return []; }
 })();
-const chartOrder = ['latency.png', 'services.png', 'rules.png', 'stages.png'];
+const chartOrder = ['latency.png', 'services.png', 'memory.png', 'io.png', 'rules.png', 'stages.png'];
 const chartTitle = {
   'latency.png': 'Latency vs arrival rate',
   'services.png': 'CPU per service, per transaction',
+  'memory.png': 'Memory per service (current vs peak)',
+  'io.png': 'Block IO per transaction',
   'rules.png': 'Per-rule processing time',
   'stages.png': 'Pipeline stages (p95)',
 };
@@ -92,6 +94,11 @@ if (charts.length) {
     P();
   }
 }
+// The per-service milliseconds table, generated alongside this file. Placed
+// directly under the charts because it is the first thing to read each iteration.
+const svc = read(path.join(itemDir, 'SERVICES.md'));
+if (svc) { P(svc.trimEnd()); P(); }
+
 P(`> Open-loop rate sweep. Round trip = \`evaluation.written_at − raw_history.pacs002.ingest_at\`,`);
 P(`> both stamped by the same PostgreSQL clock. Gate: **mean round trip < ${M.gates?.roundtrip_mean_ms_max ?? 200} ms**`);
 P(`> **and completion ≥ ${M.gates?.completion_pct_min ?? 99.9} %**.`);
@@ -130,7 +137,7 @@ P('| rate | actual | submitted | completed | completion | mean | p50 | p95 | p99
 P('|---:|---:|---:|---:|---:|---:|---:|---:|---:|:--|');
 for (const r of rates) {
   const rt = r.roundtrip_ms || {};
-  const pass = (rt.mean ?? 9e9) < (M.gates?.roundtrip_mean_ms_max ?? 200)
+  const pass = (rt.max ?? 9e9) < (M.gates?.roundtrip_mean_ms_max ?? 200)
     && (r.completion_pct ?? 0) >= (M.gates?.completion_pct_min ?? 99.9);
   P(`| ${r.target_rate}/s | ${n(r.actual_rate, 2)} | ${r.submitted} | ${r.evaluated} | `
     + `${n(r.completion_pct)} % | **${n(rt.mean)}** | ${n(rt.p50)} | ${n(rt.p95)} | ${n(rt.p99)} | `

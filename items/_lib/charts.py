@@ -5,8 +5,10 @@
     python3 _lib/charts.py <item-dir> [baseline-dir]
 
 Writes into <item-dir>/charts/:
-    latency.png    mean round trip vs arrival rate, with the gate drawn
+    latency.png    round trip vs arrival rate, with the gate drawn
     services.png   CPU-ms per transaction per container
+    memory.png     footprint and high-water mark per container
+    io.png         block IO per transaction per container
     rules.png      per-rule prcgTm
     stages.png     pipeline stage p95
 
@@ -76,7 +78,7 @@ def latency_chart(m, out, base=None):
         mean = r.get('roundtrip_ms', {}).get('mean')
         if mean is None:
             continue
-        ok = mean < gate and (r.get('completion_pct') or 0) >= 99.9
+        ok = (r.get('roundtrip_ms',{}).get('max') or 9e9) < gate and (r.get('completion_pct') or 0) >= 99.9
         ax.plot(r['target_rate'], mean, marker='o', ms=7,
                 color=GOOD if ok else CRIT, zorder=4)
     ax.set_xlabel('arrival rate (txn/s)')
@@ -86,6 +88,31 @@ def latency_chart(m, out, base=None):
     if base:
         ax.legend(frameon=False, fontsize=9)
     return save(fig, os.path.join(out, 'latency.png'))
+
+
+def grouped_hbar(rows, title, xlabel, path, top=12):
+    """Two bars per service. Used where a level and a peak both matter."""
+    rows = [r for r in rows if r[1] is not None][:top]
+    if not rows:
+        return None
+    rows = rows[::-1]
+    labels = [r[0] for r in rows]
+    a = [r[1] for r in rows]
+    b = [r[2] if r[2] is not None else 0 for r in rows]
+    y = range(len(rows))
+    fig, ax = plt.subplots(figsize=(7, max(2.4, 0.42 * len(rows) + 1)))
+    h = 0.36
+    # 2px surface gap between the paired bars, per the mark spec.
+    ax.barh([i + h / 2 + 0.02 for i in y], b, height=h, color=MUTED, zorder=2, label='peak')
+    ax.barh([i - h / 2 - 0.02 for i in y], a, height=h, color=ACCENT, zorder=3, label='current')
+    ax.set_yticks(list(y))
+    ax.set_yticklabels(labels)
+    ax.grid(axis='y', visible=False)
+    ax.set_xlabel(xlabel)
+    ax.set_title(title, loc='left', fontsize=11, color=INK)
+    ax.set_xlim(0, max(max(a), max(b)) * 1.2)
+    ax.legend(frameon=False, fontsize=9, loc='lower right')
+    return save(fig, path)
 
 
 def hbar(rows, title, xlabel, path, top=14):
@@ -112,7 +139,7 @@ def focus_rate(m):
     rates = sorted(m.get('rates') or [], key=lambda r: r['target_rate'])
     gate = (m.get('gates') or {}).get('roundtrip_mean_ms_max', 200)
     ok = [r for r in rates
-          if (r.get('roundtrip_ms', {}).get('mean') or 9e9) < gate
+          if (r.get('roundtrip_ms', {}).get('max') or 9e9) < gate
           and (r.get('completion_pct') or 0) >= 99.9]
     return (ok[-1] if ok else (rates[0] if rates else None))
 
@@ -143,6 +170,38 @@ def main():
         written.append(hbar([(r['rule'], r['mean_ms']) for r in rules],
                             f'Per-rule processing time @ {rate} txn/s',
                             'mean prcgTm (ms)', os.path.join(out, 'rules.png'), top=16))
+
+        mem = [(c['container'].replace('tazama-', '').replace('-1', ''),
+                c.get('mem_mb'), c.get('mem_peak_mb'))
+               for c in svc.get('containers', []) if c.get('mem_mb') is not None]
+        mem.sort(key=lambda r: -(r[1] or 0))
+        written.append(grouped_hbar(mem, f'Memory per service @ {rate} txn/s',
+                                    'MB', os.path.join(out, 'memory.png')))
+
+        # Read and write are separate bars: a service that reads heavily has a
+        # different problem from one that writes heavily.
+        io = [(c['container'].replace('tazama-', '').replace('-1', ''),
+               (c.get('io') or {}).get('read_kb_per_txn'),
+               (c.get('io') or {}).get('write_kb_per_txn'))
+              for c in (svc.get('containers', []) + (f.get('services', {}).get('pg', {}).get('containers') or []))
+              if c.get('io')]
+        io = [r for r in io if (r[1] or 0) + (r[2] or 0) > 0.01]
+        io.sort(key=lambda r: -((r[1] or 0) + (r[2] or 0)))
+        if io:
+            fig, ax = plt.subplots(figsize=(7, max(2.4, 0.42 * len(io[:12]) + 1)))
+            rows_io = io[:12][::-1]
+            y = range(len(rows_io))
+            hgt = 0.36
+            ax.barh([i + hgt / 2 + 0.02 for i in y], [r[2] for r in rows_io], height=hgt,
+                    color=MUTED, zorder=2, label='write')
+            ax.barh([i - hgt / 2 - 0.02 for i in y], [r[1] for r in rows_io], height=hgt,
+                    color=ACCENT, zorder=3, label='read')
+            ax.set_yticks(list(y)); ax.set_yticklabels([r[0] for r in rows_io])
+            ax.grid(axis='y', visible=False)
+            ax.set_xlabel('KB per transaction')
+            ax.set_title(f'Block IO per transaction @ {rate} txn/s', loc='left', fontsize=11, color=INK)
+            ax.legend(frameon=False, fontsize=9, loc='lower right')
+            written.append(save(fig, os.path.join(out, 'io.png')))
 
         s = f.get('stage_ms') or {}
         stages = [('TMS dataprep', s.get('dataprep_p95')), ('event-director', s.get('eventdirector_p95')),

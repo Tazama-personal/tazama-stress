@@ -141,7 +141,15 @@ done > "$EV/errors.txt"
 
 python3 "$LIBDIR/analyze-sweep.py" "$ITEM_DIR" "$LABEL" || exit $?
 # Every run leaves a readable report behind, not just a metrics.json.
-BASELINE=${BASELINE:-$(dirname "$ITEM_DIR")/item-00-baseline}
+BASELINE=${BASELINE:-$ITEM_DIR}
 # Charts first: REPORT.md links them, so they must exist when it is written.
 python3 "$LIBDIR/charts.py" "$ITEM_DIR" "$BASELINE" 2>/dev/null | sed 's/^/    charts: /'
+# Per-service milliseconds -- CPU cost beside stage latency, the first thing to
+# read each iteration. Written before REPORT.md, which embeds it.
+node "$LIBDIR/service-table.js" "$ITEM_DIR" "$BASELINE" > "$ITEM_DIR/SERVICES.md" 2>/dev/null \
+  && echo "    per-service table written"
+# Saturation across every measured rate: which service runs out of its assigned
+# CPU first, and therefore where the ceiling actually is.
+node "$LIBDIR/saturation.js" "$ITEM_DIR" >> "$ITEM_DIR/SERVICES.md" 2>/dev/null \
+  && echo "    saturation table written"
 node "$LIBDIR/report-md.js" "$ITEM_DIR" "$BASELINE" --write

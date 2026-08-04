@@ -1,0 +1,5 @@
+valkey_before=289550
+valkey_after=289550
+valkey_leaked=0
+pacs002_rows_before=464399
+loadgen_host=jump

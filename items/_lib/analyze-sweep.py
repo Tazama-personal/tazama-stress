@@ -42,14 +42,25 @@ def read_snapshot(path):
         return ctr, host
     for line in open(path):
         f = line.strip().split("|")
-        if len(f) == 3 and f[0] == "ctr":
+        if f[0] == "ctr" and len(f) >= 3:
+            # Older evidence has 3 fields (cpu only); newer adds memory and IO.
             try:
-                ctr[f[1]] = int(f[2])
+                rec = {"cpu_usec": int(f[2])}
+                if len(f) >= 9:
+                    rec.update(mem=int(f[3]), mem_peak=int(f[4]),
+                               rbytes=int(f[5]), wbytes=int(f[6]),
+                               rios=int(f[7]), wios=int(f[8]))
+                ctr[f[1]] = rec
             except ValueError:
                 pass
         elif len(f) == 4 and f[0] == "host":
             try:
                 host = (int(f[1]), int(f[2]), int(f[3]))
+            except ValueError:
+                pass
+        elif len(f) == 5 and f[0] == "nats":
+            try:
+                ctr["__nats__"] = tuple(int(x) for x in f[1:5])
             except ValueError:
                 pass
     return ctr, host
@@ -68,18 +79,55 @@ def cpu_delta(ev, hostkey, rate, txns):
     if not b or not a:
         return None
     rows = []
+    nats = None
+    if isinstance(a.get("__nats__"), tuple) and isinstance(b.get("__nats__"), tuple):
+        d = [x - y for x, y in zip(a["__nats__"], b["__nats__"])]
+        if txns and d[0] >= 0:
+            # Per transaction, this is the message and byte volume every service on
+            # the path pays to encode and decode. CPU accounting shows the cost;
+            # this shows what is being paid for.
+            nats = {"msgs_in_per_txn": round(d[0] / txns, 1),
+                    "msgs_out_per_txn": round(d[1] / txns, 1),
+                    "kb_in_per_txn": round(d[2] / txns / 1024, 1),
+                    "kb_out_per_txn": round(d[3] / txns / 1024, 1)}
     for name, after in a.items():
-        before = b.get(name)
-        if before is None or after < before:
+        if name == "__nats__":
             continue
-        sec = (after - before) / 1e6
-        rows.append({
+        before = b.get(name)
+        if not isinstance(before, dict) or not isinstance(after, dict):
+            continue
+        if after["cpu_usec"] < before["cpu_usec"]:
+            continue
+        sec = (after["cpu_usec"] - before["cpu_usec"]) / 1e6
+        row = {
             "container": name,
             "cpu_sec": round(sec, 2),
             "cpu_ms_per_txn": round(sec * 1000.0 / txns, 2) if txns else None,
-        })
+        }
+        # Memory is a level, not a delta: report the footprint at the end of the
+        # stage and the high-water mark, which is what predicts an OOM.
+        if "mem" in after:
+            row["mem_mb"] = round(after["mem"] / 1048576, 1)
+            row["mem_peak_mb"] = round(after.get("mem_peak", 0) / 1048576, 1)
+            row["mem_growth_mb"] = round((after["mem"] - before.get("mem", 0)) / 1048576, 1)
+        # Block IO is cumulative, so difference it like CPU.
+        if "rbytes" in after and "rbytes" in before:
+            d_r = after["rbytes"] - before["rbytes"]
+            d_w = after["wbytes"] - before["wbytes"]
+            d_rio = after["rios"] - before["rios"]
+            d_wio = after["wios"] - before["wios"]
+            if txns and min(d_r, d_w, d_rio, d_wio) >= 0:
+                row["io"] = {
+                    "read_kb_per_txn": round(d_r / txns / 1024, 2),
+                    "write_kb_per_txn": round(d_w / txns / 1024, 2),
+                    "read_ops_per_txn": round(d_rio / txns, 2),
+                    "write_ops_per_txn": round(d_wio / txns, 2),
+                }
+        rows.append(row)
     rows.sort(key=lambda x: -x["cpu_sec"])
     out = {"containers": rows}
+    if nats:
+        out["nats"] = nats
     if hb and ha and ha[1] > hb[1]:
         d_idle, d_tot = ha[0] - hb[0], ha[1] - hb[1]
         out["host"] = {
@@ -213,11 +261,16 @@ def main():
     rates.sort(key=lambda x: x["target_rate"])
 
     GATE_RT, GATE_C = 200, 99.9
-    # SLA is an AVERAGE round trip under 200 ms, so gate on the mean. p95/p99 are
-    # still reported because a passing mean with a long tail is worth seeing.
+    # SLA is now the MAXIMUM round trip under 200 ms: every transaction must
+    # complete inside the budget, not the average one. This is far stricter than
+    # the mean gate used through item-47 -- a single 250 ms outlier in 45 seconds
+    # of load fails the rate -- so figures before and after this change are not
+    # comparable. The mean and percentiles stay in the report because the shape of
+    # the distribution is what tells you whether a failure is systemic or a tail.
+    GATE_METRIC = "max"
     ok = [r for r in rates
           if (r["completion_pct"] or 0) >= GATE_C
-          and r["roundtrip_ms"]["mean"] is not None and r["roundtrip_ms"]["mean"] < GATE_RT]
+          and r["roundtrip_ms"]["max"] is not None and r["roundtrip_ms"]["max"] < GATE_RT]
     qualified = max((r["target_rate"] for r in ok), default=0)
     lossless = max(((r["target_rate"]) for r in rates if (r["completion_pct"] or 0) >= GATE_C), default=0)
 
@@ -230,7 +283,7 @@ def main():
                      "overall_completion_pct": round(tot_e * 100.0 / tot_s, 1) if tot_s else None,
                      "total_submitted": tot_s, "total_evaluated": tot_e},
         "gates": {"completion_pct_min": GATE_C, "roundtrip_mean_ms_max": GATE_RT,
-                  "metric": "mean"},
+                  "metric": GATE_METRIC},
         "rates": rates,
         "valkey_leaked_keys": int(state.get("valkey_leaked", 0) or 0),
         "pacs002_rows_before": int(state.get("pacs002_rows_before", 0) or 0),
@@ -242,17 +295,17 @@ def main():
     print()
     print(f"  RESULT: {label}   (open-loop)")
     print(f"  {'rate':>5} {'actual':>7} {'sub':>5} {'eval':>5} {'compl':>7} "
-          f"{'RT mean':>9} {'RT p50':>9} {'RT p95':>9} {'RT p99':>9} {'typ p95':>8}")
+          f"{'RT mean':>9} {'RT p95':>9} {'RT p99':>9} {'RT MAX':>9} {'typ p95':>8}")
     print("  " + "-" * 92)
     for r in rates:
         rt = r["roundtrip_ms"]
-        flag = "  <-- SLA OK" if (rt["mean"] or 9e9) < GATE_RT and (r["completion_pct"] or 0) >= GATE_C else ""
+        flag = "  <-- SLA OK" if (rt["max"] or 9e9) < GATE_RT and (r["completion_pct"] or 0) >= GATE_C else ""
         print(f"  {r['target_rate']:>5} {str(r['actual_rate']):>7} {r['submitted']:>5} "
               f"{r['evaluated']:>5} {str(r['completion_pct'])+'%':>7} "
-              f"{str(rt['mean']):>9} {str(rt['p50']):>9} {str(rt['p95']):>9} {str(rt['p99']):>9} "
+              f"{str(rt['mean']):>9} {str(rt['p95']):>9} {str(rt['p99']):>9} {str(rt['max']):>9} "
               f"{str(r['stage_ms']['typology_p95']):>8}{flag}")
     print("  " + "-" * 92)
-    print(f"  MAX TPS meeting SLA (avg round trip < {GATE_RT}ms, completion >= {GATE_C}%): {qualified} txn/s")
+    print(f"  MAX TPS meeting SLA (MAX round trip < {GATE_RT}ms, completion >= {GATE_C}%): {qualified} txn/s")
     print(f"  Lossless rate (completion>={GATE_C}%): {lossless} txn/s")
     print(f"  Overall completion {metrics['headline']['overall_completion_pct']}% ({tot_e}/{tot_s})")
     print(f"  True Valkey fan-in leaks: {metrics['valkey_leaked_keys']}  "
