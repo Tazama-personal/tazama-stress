@@ -206,7 +206,34 @@ At 18 txn/s a 59.4 ms transaction, fully accounted:
 reducing service CPU never moved latency, and it is the finding that should drive
 the next iteration.
 
-## Next change, designed and evidenced but NOT shipped
+## Next change: BUILT AND COMMITTED, not yet deployed
+
+**Status 2026-08-04: complete in both repos, both green.**
+`typology-processor` `feat/performance` `e827b8e` (35/35 tests) and
+`event-adjudicator` `feat/performance` `220d658` (15/15 tests).
+
+Deploy is the only step left — the rig dropped mid-build. To finish:
+
+```bash
+# build both on core, then point the compose overrides at them
+docker build --build-arg GH_TOKEN=... -t tazamaorg/typology-processor:3.0.0-batch .
+docker build --build-arg GH_TOKEN=... -t tazamaorg/event-adjudicator:3.0.0-batch .
+# tp AND tadp must be deployed TOGETHER: TADProc accepts both message shapes, so
+# deploy TADProc first if they must be staged.
+```
+
+Then re-apply the pool shim (a compose recreate wipes it) and run a completion
+check before measuring — 32/32 evaluated with 31 typologyResults each is the bar.
+
+Two behaviours worth knowing when reading the tests:
+
+- The **interdiction** message keeps the single-typology form and the unslimmed
+  map; that consumer is outside this codebase.
+- EFRuP `block` and `override` set `efrupBlockAlert`, and dispatch is gated on
+  `!efrupBlockAlert`, so those "interdicting" test cases emit **no** interdiction
+  message at all. That subtlety cost two wrong test rewrites.
+
+<details><summary>Original design notes</summary>
 
 **Batch TP's typology sends.** TP emits one NATS message per completed typology --
 up to 31 per transaction, each re-sending the transaction, the network map and the
@@ -230,6 +257,8 @@ dropped half of all verdicts and was only caught by a completion check.
 
 Expected: ~30 fewer messages of ~5.5 KB per transaction, hitting TP (encode),
 TADProc (decode) and NATS simultaneously -- three of the top four CPU consumers.
+
+</details>
 
 ## Queued work, in evidence order
 

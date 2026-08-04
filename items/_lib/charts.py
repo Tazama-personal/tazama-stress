@@ -27,7 +27,9 @@ import matplotlib.pyplot as plt
 
 # One accent, one warning, quiet everything else. Same palette the HTML used, so
 # charts stay recognisable across the two formats.
-ACCENT = '#2a78d6'
+ACCENT = '#2a78d6'      # categorical slot 1
+SERIES2 = '#eb6834'     # slot 2 -- p99
+SERIES3 = '#1baf7a'     # slot 3 -- max
 CRIT = '#d03b3b'
 GOOD = '#0ca30c'
 INK = '#0b0b0b'
@@ -52,41 +54,61 @@ def save(fig, path):
 
 
 def latency_chart(m, out, base=None):
+    """Mean, p99 and max on one axis.
+
+    All three are the same measure in the same unit, so they belong together: the
+    gap between them IS the finding. Plotting the mean alone hid that the tail was
+    3-5x the mean at every rate, and that max moves 70% run to run while the mean
+    moves 3%.
+
+    p99 is the gate. Max is drawn because a rare stall is a real reliability defect
+    even when it does not decide the verdict -- it just must not silently set the
+    throughput number.
+    """
     rates = sorted(m.get('rates') or [], key=lambda r: r['target_rate'])
-    pts = [(r['target_rate'], r['roundtrip_ms']['mean']) for r in rates
-           if r.get('roundtrip_ms', {}).get('mean') is not None]
+    pts = [r for r in rates if r.get('roundtrip_ms', {}).get('mean') is not None]
     if len(pts) < 2:
         return None
     gate = (m.get('gates') or {}).get('roundtrip_mean_ms_max', 200)
-    fig, ax = plt.subplots(figsize=(7, 3.6))
-    xs, ys = zip(*pts)
-    ax.plot(xs, ys, color=ACCENT, lw=2, marker='o', ms=7, zorder=3, label=m.get('item', 'this run'))
+    xs = [r['target_rate'] for r in pts]
+
+    fig, ax = plt.subplots(figsize=(7.4, 4.0))
+    series = [
+        ('max', [r['roundtrip_ms'].get('max') for r in pts], SERIES3, 1.8, (0, (5, 3))),
+        ('p99 (gate)', [r['roundtrip_ms'].get('p99') for r in pts], SERIES2, 2.4, '-'),
+        ('mean', [r['roundtrip_ms'].get('mean') for r in pts], ACCENT, 2.0, '-'),
+    ]
+    for label, ys, colour, lw, ls in series:
+        if any(y is None for y in ys):
+            continue
+        ax.plot(xs, ys, color=colour, lw=lw, ls=ls, marker='o', ms=6, zorder=3, label=label)
 
     if base:
-        brates = sorted(base.get('rates') or [], key=lambda r: r['target_rate'])
-        bpts = [(r['target_rate'], r['roundtrip_ms']['mean']) for r in brates
-                if r.get('roundtrip_ms', {}).get('mean') is not None]
+        bpts = [r for r in sorted(base.get('rates') or [], key=lambda x: x['target_rate'])
+                if r.get('roundtrip_ms', {}).get('p99') is not None]
         if len(bpts) >= 2:
-            bx, by = zip(*bpts)
-            ax.plot(bx, by, color=MUTED, lw=1.8, ls='--', marker='o', ms=5,
-                    zorder=2, label=base.get('item', 'baseline'))
+            ax.plot([r['target_rate'] for r in bpts], [r['roundtrip_ms']['p99'] for r in bpts],
+                    color=MUTED, lw=1.6, ls=':', marker='o', ms=4, zorder=2,
+                    label=f"p99, {base.get('item', 'baseline')}")
 
     ax.axhline(gate, color=CRIT, lw=1.4, ls=(0, (5, 4)), zorder=1)
-    ax.text(max(xs), gate, f' gate {gate} ms', color=CRIT, va='bottom', ha='right', fontsize=9)
-    # Mark pass/fail on each measured point, so the verdict is visible not inferred.
-    for r in rates:
-        mean = r.get('roundtrip_ms', {}).get('mean')
-        if mean is None:
+    ax.text(max(xs), gate, f' gate {gate} ms ', color=CRIT, va='bottom', ha='right', fontsize=9)
+
+    # Verdict marker on the gating series, so pass/fail is read not inferred.
+    for r in pts:
+        p99 = r['roundtrip_ms'].get('p99')
+        if p99 is None:
             continue
-        ok = (r.get('roundtrip_ms',{}).get('p99') or 9e9) < gate and (r.get('completion_pct') or 0) >= 99.9
-        ax.plot(r['target_rate'], mean, marker='o', ms=7,
-                color=GOOD if ok else CRIT, zorder=4)
+        ok = p99 < gate and (r.get('completion_pct') or 0) >= 99.9
+        ax.plot(r['target_rate'], p99, marker='o', ms=8,
+                color=GOOD if ok else CRIT, zorder=5,
+                markeredgecolor='white', markeredgewidth=1.5)
+
     ax.set_xlabel('arrival rate (txn/s)')
-    ax.set_ylabel('mean round trip (ms)')
-    ax.set_title('Latency vs arrival rate', loc='left', fontsize=11, color=INK)
+    ax.set_ylabel('round trip (ms)')
+    ax.set_title('Latency vs arrival rate — mean, p99, max', loc='left', fontsize=11, color=INK)
     ax.set_ylim(bottom=0)
-    if base:
-        ax.legend(frameon=False, fontsize=9)
+    ax.legend(frameon=False, fontsize=9)
     return save(fig, os.path.join(out, 'latency.png'))
 
 
