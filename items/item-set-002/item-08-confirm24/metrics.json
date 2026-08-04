@@ -1,0 +1,1875 @@
+{
+  "label": "confirm 24 txn/s with batching",
+  "item": "item-08-confirm24",
+  "mode": "open-loop rate sweep",
+  "headline": {
+    "qualified_tps": 24,
+    "lossless_tps": 30,
+    "overall_completion_pct": 100.0,
+    "total_submitted": 4860,
+    "total_evaluated": 4860
+  },
+  "gates": {
+    "completion_pct_min": 99.9,
+    "roundtrip_mean_ms_max": 200,
+    "metric": "p99"
+  },
+  "rates": [
+    {
+      "target_rate": 24,
+      "actual_rate": 23.96,
+      "submitted": 2160,
+      "evaluated": 2160,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 4.8,
+      "ingest_p95_ms": 9.4,
+      "roundtrip_ms": {
+        "n": 2160,
+        "mean": 62.9,
+        "p50": 56.3,
+        "p95": 99.0,
+        "p99": 161.6,
+        "max": 421.9
+      },
+      "stage_ms": {
+        "dataprep_p95": 5.7,
+        "eventdirector_p95": 2.3,
+        "typology_p50": 0.5,
+        "typology_p95": 1.7,
+        "tadp_p95": 20.7
+      },
+      "services": {
+        "core": {
+          "containers": [
+            {
+              "container": "tazama-tp-1",
+              "cpu_sec": 211.32,
+              "cpu_ms_per_txn": 97.83,
+              "mem_mb": 738.5,
+              "mem_peak_mb": 802.0,
+              "mem_growth_mb": 150.9,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-tadp-1",
+              "cpu_sec": 66.6,
+              "cpu_ms_per_txn": 30.83,
+              "mem_mb": 335.8,
+              "mem_peak_mb": 339.3,
+              "mem_growth_mb": 90.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-ed-1",
+              "cpu_sec": 56.6,
+              "cpu_ms_per_txn": 26.21,
+              "mem_mb": 383.1,
+              "mem_peak_mb": 403.6,
+              "mem_growth_mb": 85.4,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-nats-1",
+              "cpu_sec": 30.46,
+              "cpu_ms_per_txn": 14.1,
+              "mem_mb": 241.5,
+              "mem_peak_mb": 397.4,
+              "mem_growth_mb": 4.4,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-valkey-1",
+              "cpu_sec": 20.42,
+              "cpu_ms_per_txn": 9.45,
+              "mem_mb": 339.0,
+              "mem_peak_mb": 455.7,
+              "mem_growth_mb": -0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-tms-1",
+              "cpu_sec": 18.49,
+              "cpu_ms_per_txn": 8.56,
+              "mem_mb": 190.0,
+              "mem_peak_mb": 224.9,
+              "mem_growth_mb": 33.6,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-054-1",
+              "cpu_sec": 8.24,
+              "cpu_ms_per_txn": 3.82,
+              "mem_mb": 63.3,
+              "mem_peak_mb": 71.1,
+              "mem_growth_mb": 9.4,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-007-1",
+              "cpu_sec": 6.58,
+              "cpu_ms_per_txn": 3.05,
+              "mem_mb": 59.4,
+              "mem_peak_mb": 62.8,
+              "mem_growth_mb": 10.1,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-010-1",
+              "cpu_sec": 6.04,
+              "cpu_ms_per_txn": 2.79,
+              "mem_mb": 59.1,
+              "mem_peak_mb": 66.9,
+              "mem_growth_mb": 3.7,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-011-1",
+              "cpu_sec": 5.95,
+              "cpu_ms_per_txn": 2.75,
+              "mem_mb": 57.3,
+              "mem_peak_mb": 66.9,
+              "mem_growth_mb": 3.4,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-048-1",
+              "cpu_sec": 5.94,
+              "cpu_ms_per_txn": 2.75,
+              "mem_mb": 54.4,
+              "mem_peak_mb": 63.9,
+              "mem_growth_mb": 3.4,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-075-1",
+              "cpu_sec": 5.93,
+              "cpu_ms_per_txn": 2.75,
+              "mem_mb": 58.5,
+              "mem_peak_mb": 67.5,
+              "mem_growth_mb": 3.3,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-063-1",
+              "cpu_sec": 5.93,
+              "cpu_ms_per_txn": 2.75,
+              "mem_mb": 61.6,
+              "mem_peak_mb": 66.0,
+              "mem_growth_mb": 10.4,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-020-1",
+              "cpu_sec": 5.92,
+              "cpu_ms_per_txn": 2.74,
+              "mem_mb": 57.1,
+              "mem_peak_mb": 66.4,
+              "mem_growth_mb": 4.1,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-021-1",
+              "cpu_sec": 5.89,
+              "cpu_ms_per_txn": 2.73,
+              "mem_mb": 65.2,
+              "mem_peak_mb": 69.8,
+              "mem_growth_mb": 9.9,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-026-1",
+              "cpu_sec": 5.81,
+              "cpu_ms_per_txn": 2.69,
+              "mem_mb": 56.4,
+              "mem_peak_mb": 66.8,
+              "mem_growth_mb": 3.7,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-078-1",
+              "cpu_sec": 5.75,
+              "cpu_ms_per_txn": 2.66,
+              "mem_mb": 56.0,
+              "mem_peak_mb": 66.2,
+              "mem_growth_mb": 3.5,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-074-1",
+              "cpu_sec": 5.73,
+              "cpu_ms_per_txn": 2.65,
+              "mem_mb": 57.5,
+              "mem_peak_mb": 68.7,
+              "mem_growth_mb": 3.4,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-004-1",
+              "cpu_sec": 5.7,
+              "cpu_ms_per_txn": 2.64,
+              "mem_mb": 54.5,
+              "mem_peak_mb": 64.3,
+              "mem_growth_mb": 3.3,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-003-1",
+              "cpu_sec": 5.67,
+              "cpu_ms_per_txn": 2.62,
+              "mem_mb": 55.2,
+              "mem_peak_mb": 64.6,
+              "mem_growth_mb": 3.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-006-1",
+              "cpu_sec": 5.66,
+              "cpu_ms_per_txn": 2.62,
+              "mem_mb": 56.3,
+              "mem_peak_mb": 64.0,
+              "mem_growth_mb": 3.3,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-008-1",
+              "cpu_sec": 5.63,
+              "cpu_ms_per_txn": 2.61,
+              "mem_mb": 54.6,
+              "mem_peak_mb": 61.9,
+              "mem_growth_mb": 3.4,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-030-1",
+              "cpu_sec": 5.62,
+              "cpu_ms_per_txn": 2.6,
+              "mem_mb": 54.0,
+              "mem_peak_mb": 62.2,
+              "mem_growth_mb": 3.3,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-076-1",
+              "cpu_sec": 5.62,
+              "cpu_ms_per_txn": 2.6,
+              "mem_mb": 57.8,
+              "mem_peak_mb": 65.1,
+              "mem_growth_mb": 3.4,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-001-1",
+              "cpu_sec": 5.58,
+              "cpu_ms_per_txn": 2.58,
+              "mem_mb": 55.4,
+              "mem_peak_mb": 61.9,
+              "mem_growth_mb": 3.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-090-1",
+              "cpu_sec": 5.58,
+              "cpu_ms_per_txn": 2.58,
+              "mem_mb": 57.3,
+              "mem_peak_mb": 64.8,
+              "mem_growth_mb": 3.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-044-1",
+              "cpu_sec": 5.57,
+              "cpu_ms_per_txn": 2.58,
+              "mem_mb": 56.0,
+              "mem_peak_mb": 69.2,
+              "mem_growth_mb": 3.3,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-027-1",
+              "cpu_sec": 5.55,
+              "cpu_ms_per_txn": 2.57,
+              "mem_mb": 56.3,
+              "mem_peak_mb": 62.0,
+              "mem_growth_mb": 3.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-083-1",
+              "cpu_sec": 5.54,
+              "cpu_ms_per_txn": 2.56,
+              "mem_mb": 56.3,
+              "mem_peak_mb": 61.0,
+              "mem_growth_mb": 3.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-028-1",
+              "cpu_sec": 5.54,
+              "cpu_ms_per_txn": 2.57,
+              "mem_mb": 58.2,
+              "mem_peak_mb": 66.9,
+              "mem_growth_mb": 3.3,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-018-1",
+              "cpu_sec": 5.54,
+              "cpu_ms_per_txn": 2.57,
+              "mem_mb": 58.9,
+              "mem_peak_mb": 67.7,
+              "mem_growth_mb": 3.3,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-045-1",
+              "cpu_sec": 5.53,
+              "cpu_ms_per_txn": 2.56,
+              "mem_mb": 56.5,
+              "mem_peak_mb": 65.0,
+              "mem_growth_mb": 3.3,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-ef-1",
+              "cpu_sec": 5.5,
+              "cpu_ms_per_txn": 2.55,
+              "mem_mb": 51.8,
+              "mem_peak_mb": 56.1,
+              "mem_growth_mb": 4.3,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-084-1",
+              "cpu_sec": 5.45,
+              "cpu_ms_per_txn": 2.52,
+              "mem_mb": 55.1,
+              "mem_peak_mb": 65.0,
+              "mem_growth_mb": 3.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-025-1",
+              "cpu_sec": 5.45,
+              "cpu_ms_per_txn": 2.52,
+              "mem_mb": 57.9,
+              "mem_peak_mb": 65.9,
+              "mem_growth_mb": 3.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-024-1",
+              "cpu_sec": 5.44,
+              "cpu_ms_per_txn": 2.52,
+              "mem_mb": 55.7,
+              "mem_peak_mb": 65.4,
+              "mem_growth_mb": 3.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-002-1",
+              "cpu_sec": 5.44,
+              "cpu_ms_per_txn": 2.52,
+              "mem_mb": 55.0,
+              "mem_peak_mb": 63.0,
+              "mem_growth_mb": 3.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-016-1",
+              "cpu_sec": 5.4,
+              "cpu_ms_per_txn": 2.5,
+              "mem_mb": 58.7,
+              "mem_peak_mb": 66.0,
+              "mem_growth_mb": 3.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-017-1",
+              "cpu_sec": 5.39,
+              "cpu_ms_per_txn": 2.49,
+              "mem_mb": 56.0,
+              "mem_peak_mb": 64.8,
+              "mem_growth_mb": 3.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-091-1",
+              "cpu_sec": 4.55,
+              "cpu_ms_per_txn": 2.11,
+              "mem_mb": 50.9,
+              "mem_peak_mb": 59.4,
+              "mem_growth_mb": 1.6,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-postgres-1",
+              "cpu_sec": 1.52,
+              "cpu_ms_per_txn": 0.71,
+              "mem_mb": 1.8,
+              "mem_peak_mb": 15.8,
+              "mem_growth_mb": -0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-hasura-1",
+              "cpu_sec": 1.34,
+              "cpu_ms_per_txn": 0.62,
+              "mem_mb": 356.5,
+              "mem_peak_mb": 375.2,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-pgadmin-1",
+              "cpu_sec": 0.06,
+              "cpu_ms_per_txn": 0.03,
+              "mem_mb": 267.1,
+              "mem_peak_mb": 268.3,
+              "mem_growth_mb": -0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-admin-service-1",
+              "cpu_sec": 0.0,
+              "cpu_ms_per_txn": 0.0,
+              "mem_mb": 45.9,
+              "mem_peak_mb": 74.8,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            }
+          ],
+          "nats": {
+            "msgs_in_per_txn": 84.6,
+            "msgs_out_per_txn": 84.6,
+            "kb_in_per_txn": 531.0,
+            "kb_out_per_txn": 531.0
+          },
+          "host": {
+            "idle_pct": 50.6,
+            "busy_pct": 49.4,
+            "procs_running_end": 1,
+            "window_cpu_sec": 1503.8
+          }
+        },
+        "pg": {
+          "containers": [
+            {
+              "container": "tazama-stack-postgres-1",
+              "cpu_sec": 50.32,
+              "cpu_ms_per_txn": 23.3,
+              "mem_mb": 0.0,
+              "mem_peak_mb": 0.0,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            }
+          ],
+          "host": {
+            "idle_pct": 95.6,
+            "busy_pct": 4.4,
+            "procs_running_end": 1,
+            "window_cpu_sec": 1512.7
+          }
+        },
+        "rules": [
+          {
+            "rule": "007@1.0.0",
+            "n": 2160,
+            "mean_ms": 3.908,
+            "p95_ms": 7.106,
+            "max_ms": 105.151
+          },
+          {
+            "rule": "074@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.808,
+            "p95_ms": 5.093,
+            "max_ms": 86.002
+          },
+          {
+            "rule": "020@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.756,
+            "p95_ms": 5.267,
+            "max_ms": 67.341
+          },
+          {
+            "rule": "048@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.748,
+            "p95_ms": 5.342,
+            "max_ms": 92.76
+          },
+          {
+            "rule": "021@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.701,
+            "p95_ms": 5.115,
+            "max_ms": 110.751
+          },
+          {
+            "rule": "008@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.691,
+            "p95_ms": 5.061,
+            "max_ms": 86.338
+          },
+          {
+            "rule": "006@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.665,
+            "p95_ms": 5.271,
+            "max_ms": 58.625
+          },
+          {
+            "rule": "054@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.646,
+            "p95_ms": 4.797,
+            "max_ms": 60.237
+          },
+          {
+            "rule": "075@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.625,
+            "p95_ms": 4.868,
+            "max_ms": 71.68
+          },
+          {
+            "rule": "063@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.617,
+            "p95_ms": 4.926,
+            "max_ms": 63.432
+          },
+          {
+            "rule": "018@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.498,
+            "p95_ms": 5.051,
+            "max_ms": 106.796
+          },
+          {
+            "rule": "010@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.48,
+            "p95_ms": 4.516,
+            "max_ms": 207.012
+          },
+          {
+            "rule": "003@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.448,
+            "p95_ms": 5.045,
+            "max_ms": 77.705
+          },
+          {
+            "rule": "011@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.427,
+            "p95_ms": 4.852,
+            "max_ms": 59.441
+          },
+          {
+            "rule": "004@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.36,
+            "p95_ms": 4.814,
+            "max_ms": 77.932
+          },
+          {
+            "rule": "001@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.307,
+            "p95_ms": 4.455,
+            "max_ms": 61.927
+          },
+          {
+            "rule": "030@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.267,
+            "p95_ms": 4.739,
+            "max_ms": 84.912
+          },
+          {
+            "rule": "044@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.212,
+            "p95_ms": 4.577,
+            "max_ms": 56.803
+          },
+          {
+            "rule": "076@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.196,
+            "p95_ms": 4.587,
+            "max_ms": 61.685
+          },
+          {
+            "rule": "028@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.129,
+            "p95_ms": 4.427,
+            "max_ms": 82.346
+          },
+          {
+            "rule": "026@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.121,
+            "p95_ms": 4.373,
+            "max_ms": 78.407
+          },
+          {
+            "rule": "045@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.078,
+            "p95_ms": 4.01,
+            "max_ms": 72.7
+          },
+          {
+            "rule": "078@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.061,
+            "p95_ms": 4.246,
+            "max_ms": 85.788
+          },
+          {
+            "rule": "090@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.06,
+            "p95_ms": 4.233,
+            "max_ms": 68.549
+          },
+          {
+            "rule": "027@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.038,
+            "p95_ms": 4.228,
+            "max_ms": 75.133
+          },
+          {
+            "rule": "084@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.03,
+            "p95_ms": 4.266,
+            "max_ms": 97.845
+          },
+          {
+            "rule": "016@1.0.0",
+            "n": 2160,
+            "mean_ms": 2.0,
+            "p95_ms": 3.757,
+            "max_ms": 75.371
+          },
+          {
+            "rule": "017@1.0.0",
+            "n": 2160,
+            "mean_ms": 1.961,
+            "p95_ms": 3.633,
+            "max_ms": 53.29
+          },
+          {
+            "rule": "025@1.0.0",
+            "n": 2160,
+            "mean_ms": 1.924,
+            "p95_ms": 3.656,
+            "max_ms": 87.936
+          },
+          {
+            "rule": "083@1.0.0",
+            "n": 2160,
+            "mean_ms": 1.923,
+            "p95_ms": 3.907,
+            "max_ms": 77.902
+          },
+          {
+            "rule": "024@1.0.0",
+            "n": 2160,
+            "mean_ms": 1.898,
+            "p95_ms": 3.563,
+            "max_ms": 51.572
+          },
+          {
+            "rule": "002@1.0.0",
+            "n": 2160,
+            "mean_ms": 1.778,
+            "p95_ms": 3.557,
+            "max_ms": 38.149
+          },
+          {
+            "rule": "EFRuP@1.0.0",
+            "n": 2160,
+            "mean_ms": 1.688,
+            "p95_ms": 4.265,
+            "max_ms": 13.397
+          },
+          {
+            "rule": "091@1.0.0",
+            "n": 2160,
+            "mean_ms": 0.15,
+            "p95_ms": 0.246,
+            "max_ms": 1.787
+          }
+        ],
+        "rules_total_mean_ms": 77.2
+      }
+    },
+    {
+      "target_rate": 30,
+      "actual_rate": 29.94,
+      "submitted": 2700,
+      "evaluated": 2700,
+      "completion_pct": 100.0,
+      "http_errors": 0,
+      "ingest_p50_ms": 5.3,
+      "ingest_p95_ms": 11.3,
+      "roundtrip_ms": {
+        "n": 2700,
+        "mean": 77.3,
+        "p50": 67.5,
+        "p95": 153.0,
+        "p99": 225.9,
+        "max": 387.2
+      },
+      "stage_ms": {
+        "dataprep_p95": 7.5,
+        "eventdirector_p95": 2.3,
+        "typology_p50": 0.5,
+        "typology_p95": 3.1,
+        "tadp_p95": 30.1
+      },
+      "services": {
+        "core": {
+          "containers": [
+            {
+              "container": "tazama-tp-1",
+              "cpu_sec": 241.98,
+              "cpu_ms_per_txn": 89.62,
+              "mem_mb": 748.9,
+              "mem_peak_mb": 802.0,
+              "mem_growth_mb": 10.4,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-tadp-1",
+              "cpu_sec": 77.8,
+              "cpu_ms_per_txn": 28.81,
+              "mem_mb": 344.3,
+              "mem_peak_mb": 346.2,
+              "mem_growth_mb": 8.5,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-ed-1",
+              "cpu_sec": 67.15,
+              "cpu_ms_per_txn": 24.87,
+              "mem_mb": 400.5,
+              "mem_peak_mb": 403.6,
+              "mem_growth_mb": 17.4,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-nats-1",
+              "cpu_sec": 34.27,
+              "cpu_ms_per_txn": 12.69,
+              "mem_mb": 242.4,
+              "mem_peak_mb": 397.4,
+              "mem_growth_mb": 0.9,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-valkey-1",
+              "cpu_sec": 21.67,
+              "cpu_ms_per_txn": 8.03,
+              "mem_mb": 339.0,
+              "mem_peak_mb": 455.7,
+              "mem_growth_mb": -0.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-tms-1",
+              "cpu_sec": 19.05,
+              "cpu_ms_per_txn": 7.06,
+              "mem_mb": 191.3,
+              "mem_peak_mb": 224.9,
+              "mem_growth_mb": 1.3,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-020-1",
+              "cpu_sec": 8.19,
+              "cpu_ms_per_txn": 3.03,
+              "mem_mb": 57.1,
+              "mem_peak_mb": 66.4,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-010-1",
+              "cpu_sec": 8.07,
+              "cpu_ms_per_txn": 2.99,
+              "mem_mb": 58.9,
+              "mem_peak_mb": 66.9,
+              "mem_growth_mb": -0.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-007-1",
+              "cpu_sec": 8.05,
+              "cpu_ms_per_txn": 2.98,
+              "mem_mb": 59.5,
+              "mem_peak_mb": 62.8,
+              "mem_growth_mb": 0.1,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-075-1",
+              "cpu_sec": 8.0,
+              "cpu_ms_per_txn": 2.96,
+              "mem_mb": 58.5,
+              "mem_peak_mb": 67.5,
+              "mem_growth_mb": -0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-011-1",
+              "cpu_sec": 8.0,
+              "cpu_ms_per_txn": 2.96,
+              "mem_mb": 57.4,
+              "mem_peak_mb": 66.9,
+              "mem_growth_mb": 0.1,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-063-1",
+              "cpu_sec": 7.92,
+              "cpu_ms_per_txn": 2.93,
+              "mem_mb": 63.2,
+              "mem_peak_mb": 66.0,
+              "mem_growth_mb": 1.6,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-048-1",
+              "cpu_sec": 7.92,
+              "cpu_ms_per_txn": 2.93,
+              "mem_mb": 54.4,
+              "mem_peak_mb": 63.9,
+              "mem_growth_mb": -0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-054-1",
+              "cpu_sec": 7.89,
+              "cpu_ms_per_txn": 2.92,
+              "mem_mb": 66.9,
+              "mem_peak_mb": 71.1,
+              "mem_growth_mb": 3.7,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-021-1",
+              "cpu_sec": 7.59,
+              "cpu_ms_per_txn": 2.81,
+              "mem_mb": 55.2,
+              "mem_peak_mb": 69.8,
+              "mem_growth_mb": -10.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-074-1",
+              "cpu_sec": 7.32,
+              "cpu_ms_per_txn": 2.71,
+              "mem_mb": 57.7,
+              "mem_peak_mb": 68.7,
+              "mem_growth_mb": 0.3,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-008-1",
+              "cpu_sec": 7.14,
+              "cpu_ms_per_txn": 2.64,
+              "mem_mb": 55.1,
+              "mem_peak_mb": 61.9,
+              "mem_growth_mb": 0.5,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-004-1",
+              "cpu_sec": 7.11,
+              "cpu_ms_per_txn": 2.63,
+              "mem_mb": 55.1,
+              "mem_peak_mb": 64.3,
+              "mem_growth_mb": 0.5,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-076-1",
+              "cpu_sec": 6.96,
+              "cpu_ms_per_txn": 2.58,
+              "mem_mb": 57.9,
+              "mem_peak_mb": 65.1,
+              "mem_growth_mb": 0.1,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-006-1",
+              "cpu_sec": 6.96,
+              "cpu_ms_per_txn": 2.58,
+              "mem_mb": 56.3,
+              "mem_peak_mb": 64.0,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-027-1",
+              "cpu_sec": 6.95,
+              "cpu_ms_per_txn": 2.57,
+              "mem_mb": 56.8,
+              "mem_peak_mb": 62.0,
+              "mem_growth_mb": 0.4,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-024-1",
+              "cpu_sec": 6.94,
+              "cpu_ms_per_txn": 2.57,
+              "mem_mb": 56.1,
+              "mem_peak_mb": 65.4,
+              "mem_growth_mb": 0.4,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-003-1",
+              "cpu_sec": 6.94,
+              "cpu_ms_per_txn": 2.57,
+              "mem_mb": 55.2,
+              "mem_peak_mb": 64.6,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-090-1",
+              "cpu_sec": 6.94,
+              "cpu_ms_per_txn": 2.57,
+              "mem_mb": 57.7,
+              "mem_peak_mb": 64.8,
+              "mem_growth_mb": 0.4,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-030-1",
+              "cpu_sec": 6.91,
+              "cpu_ms_per_txn": 2.56,
+              "mem_mb": 54.1,
+              "mem_peak_mb": 62.2,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-016-1",
+              "cpu_sec": 6.91,
+              "cpu_ms_per_txn": 2.56,
+              "mem_mb": 59.1,
+              "mem_peak_mb": 66.0,
+              "mem_growth_mb": 0.4,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-018-1",
+              "cpu_sec": 6.85,
+              "cpu_ms_per_txn": 2.54,
+              "mem_mb": 59.0,
+              "mem_peak_mb": 67.7,
+              "mem_growth_mb": 0.1,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-044-1",
+              "cpu_sec": 6.82,
+              "cpu_ms_per_txn": 2.52,
+              "mem_mb": 56.2,
+              "mem_peak_mb": 69.2,
+              "mem_growth_mb": 0.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-084-1",
+              "cpu_sec": 6.81,
+              "cpu_ms_per_txn": 2.52,
+              "mem_mb": 55.2,
+              "mem_peak_mb": 65.0,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-078-1",
+              "cpu_sec": 6.8,
+              "cpu_ms_per_txn": 2.52,
+              "mem_mb": 56.0,
+              "mem_peak_mb": 66.2,
+              "mem_growth_mb": -0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-001-1",
+              "cpu_sec": 6.8,
+              "cpu_ms_per_txn": 2.52,
+              "mem_mb": 55.5,
+              "mem_peak_mb": 61.9,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-028-1",
+              "cpu_sec": 6.8,
+              "cpu_ms_per_txn": 2.52,
+              "mem_mb": 58.2,
+              "mem_peak_mb": 66.9,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-026-1",
+              "cpu_sec": 6.77,
+              "cpu_ms_per_txn": 2.51,
+              "mem_mb": 56.4,
+              "mem_peak_mb": 66.8,
+              "mem_growth_mb": -0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-017-1",
+              "cpu_sec": 6.76,
+              "cpu_ms_per_txn": 2.5,
+              "mem_mb": 56.1,
+              "mem_peak_mb": 64.8,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-083-1",
+              "cpu_sec": 6.75,
+              "cpu_ms_per_txn": 2.5,
+              "mem_mb": 56.4,
+              "mem_peak_mb": 61.0,
+              "mem_growth_mb": 0.1,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-045-1",
+              "cpu_sec": 6.74,
+              "cpu_ms_per_txn": 2.5,
+              "mem_mb": 56.5,
+              "mem_peak_mb": 65.0,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-025-1",
+              "cpu_sec": 6.74,
+              "cpu_ms_per_txn": 2.5,
+              "mem_mb": 58.0,
+              "mem_peak_mb": 65.9,
+              "mem_growth_mb": 0.1,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-002-1",
+              "cpu_sec": 6.68,
+              "cpu_ms_per_txn": 2.47,
+              "mem_mb": 55.0,
+              "mem_peak_mb": 63.0,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-ef-1",
+              "cpu_sec": 6.64,
+              "cpu_ms_per_txn": 2.46,
+              "mem_mb": 52.0,
+              "mem_peak_mb": 56.1,
+              "mem_growth_mb": 0.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-rule-091-1",
+              "cpu_sec": 5.51,
+              "cpu_ms_per_txn": 2.04,
+              "mem_mb": 51.1,
+              "mem_peak_mb": 59.4,
+              "mem_growth_mb": 0.2,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-postgres-1",
+              "cpu_sec": 1.43,
+              "cpu_ms_per_txn": 0.53,
+              "mem_mb": 1.8,
+              "mem_peak_mb": 15.8,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-hasura-1",
+              "cpu_sec": 1.28,
+              "cpu_ms_per_txn": 0.47,
+              "mem_mb": 356.5,
+              "mem_peak_mb": 375.2,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-pgadmin-1",
+              "cpu_sec": 0.05,
+              "cpu_ms_per_txn": 0.02,
+              "mem_mb": 267.1,
+              "mem_peak_mb": 268.3,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            },
+            {
+              "container": "tazama-admin-service-1",
+              "cpu_sec": 0.0,
+              "cpu_ms_per_txn": 0.0,
+              "mem_mb": 45.9,
+              "mem_peak_mb": 74.8,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            }
+          ],
+          "nats": {
+            "msgs_in_per_txn": 83.9,
+            "msgs_out_per_txn": 83.9,
+            "kb_in_per_txn": 530.0,
+            "kb_out_per_txn": 530.0
+          },
+          "host": {
+            "idle_pct": 42.8,
+            "busy_pct": 57.2,
+            "procs_running_end": 1,
+            "window_cpu_sec": 1500.0
+          }
+        },
+        "pg": {
+          "containers": [
+            {
+              "container": "tazama-stack-postgres-1",
+              "cpu_sec": 95.2,
+              "cpu_ms_per_txn": 35.26,
+              "mem_mb": 0.0,
+              "mem_peak_mb": 0.0,
+              "mem_growth_mb": 0.0,
+              "io": {
+                "read_kb_per_txn": 0.0,
+                "write_kb_per_txn": 0.0,
+                "read_ops_per_txn": 0.0,
+                "write_ops_per_txn": 0.0
+              }
+            }
+          ],
+          "host": {
+            "idle_pct": 92.4,
+            "busy_pct": 7.6,
+            "procs_running_end": 1,
+            "window_cpu_sec": 1511.3
+          }
+        },
+        "rules": [
+          {
+            "rule": "007@1.0.0",
+            "n": 2700,
+            "mean_ms": 4.496,
+            "p95_ms": 8.507,
+            "max_ms": 198.377
+          },
+          {
+            "rule": "020@1.0.0",
+            "n": 2700,
+            "mean_ms": 4.449,
+            "p95_ms": 7.505,
+            "max_ms": 141.539
+          },
+          {
+            "rule": "048@1.0.0",
+            "n": 2700,
+            "mean_ms": 4.135,
+            "p95_ms": 7.405,
+            "max_ms": 102.182
+          },
+          {
+            "rule": "021@1.0.0",
+            "n": 2700,
+            "mean_ms": 4.133,
+            "p95_ms": 7.28,
+            "max_ms": 128.529
+          },
+          {
+            "rule": "054@1.0.0",
+            "n": 2700,
+            "mean_ms": 4.067,
+            "p95_ms": 6.972,
+            "max_ms": 175.61
+          },
+          {
+            "rule": "074@1.0.0",
+            "n": 2700,
+            "mean_ms": 4.056,
+            "p95_ms": 7.173,
+            "max_ms": 125.343
+          },
+          {
+            "rule": "063@1.0.0",
+            "n": 2700,
+            "mean_ms": 4.043,
+            "p95_ms": 6.722,
+            "max_ms": 187.028
+          },
+          {
+            "rule": "006@1.0.0",
+            "n": 2700,
+            "mean_ms": 3.846,
+            "p95_ms": 6.81,
+            "max_ms": 94.607
+          },
+          {
+            "rule": "075@1.0.0",
+            "n": 2700,
+            "mean_ms": 3.818,
+            "p95_ms": 6.546,
+            "max_ms": 54.09
+          },
+          {
+            "rule": "018@1.0.0",
+            "n": 2700,
+            "mean_ms": 3.603,
+            "p95_ms": 6.97,
+            "max_ms": 79.124
+          },
+          {
+            "rule": "011@1.0.0",
+            "n": 2700,
+            "mean_ms": 3.243,
+            "p95_ms": 5.952,
+            "max_ms": 116.273
+          },
+          {
+            "rule": "010@1.0.0",
+            "n": 2700,
+            "mean_ms": 3.15,
+            "p95_ms": 6.084,
+            "max_ms": 71.918
+          },
+          {
+            "rule": "008@1.0.0",
+            "n": 2700,
+            "mean_ms": 3.081,
+            "p95_ms": 6.124,
+            "max_ms": 77.128
+          },
+          {
+            "rule": "003@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.999,
+            "p95_ms": 5.874,
+            "max_ms": 171.164
+          },
+          {
+            "rule": "004@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.835,
+            "p95_ms": 5.528,
+            "max_ms": 137.027
+          },
+          {
+            "rule": "001@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.776,
+            "p95_ms": 5.48,
+            "max_ms": 128.343
+          },
+          {
+            "rule": "076@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.692,
+            "p95_ms": 5.429,
+            "max_ms": 125.089
+          },
+          {
+            "rule": "026@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.6,
+            "p95_ms": 5.064,
+            "max_ms": 237.319
+          },
+          {
+            "rule": "030@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.538,
+            "p95_ms": 5.116,
+            "max_ms": 90.285
+          },
+          {
+            "rule": "016@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.489,
+            "p95_ms": 5.046,
+            "max_ms": 78.197
+          },
+          {
+            "rule": "045@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.488,
+            "p95_ms": 5.496,
+            "max_ms": 104.795
+          },
+          {
+            "rule": "044@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.484,
+            "p95_ms": 5.161,
+            "max_ms": 64.958
+          },
+          {
+            "rule": "017@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.465,
+            "p95_ms": 4.788,
+            "max_ms": 133.612
+          },
+          {
+            "rule": "028@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.424,
+            "p95_ms": 5.246,
+            "max_ms": 94.692
+          },
+          {
+            "rule": "084@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.389,
+            "p95_ms": 5.33,
+            "max_ms": 175.942
+          },
+          {
+            "rule": "078@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.383,
+            "p95_ms": 5.257,
+            "max_ms": 109.27
+          },
+          {
+            "rule": "024@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.373,
+            "p95_ms": 5.028,
+            "max_ms": 162.005
+          },
+          {
+            "rule": "027@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.362,
+            "p95_ms": 5.363,
+            "max_ms": 234.962
+          },
+          {
+            "rule": "025@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.347,
+            "p95_ms": 4.962,
+            "max_ms": 235.295
+          },
+          {
+            "rule": "090@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.334,
+            "p95_ms": 5.139,
+            "max_ms": 91.675
+          },
+          {
+            "rule": "083@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.318,
+            "p95_ms": 5.004,
+            "max_ms": 165.37
+          },
+          {
+            "rule": "002@1.0.0",
+            "n": 2700,
+            "mean_ms": 2.114,
+            "p95_ms": 4.671,
+            "max_ms": 130.246
+          },
+          {
+            "rule": "EFRuP@1.0.0",
+            "n": 2700,
+            "mean_ms": 1.897,
+            "p95_ms": 5.292,
+            "max_ms": 17.972
+          },
+          {
+            "rule": "091@1.0.0",
+            "n": 2700,
+            "mean_ms": 0.148,
+            "p95_ms": 0.224,
+            "max_ms": 4.657
+          }
+        ],
+        "rules_total_mean_ms": 99.6
+      }
+    }
+  ],
+  "valkey_leaked_keys": 0,
+  "pacs002_rows_before": 509921,
+  "too_many_clients_errors": {
+    "tazama-tms-1": 0,
+    "tazama-ed-1": 0,
+    "tazama-tp-1": 0,
+    "tazama-tadp-1": 0
+  }
+}

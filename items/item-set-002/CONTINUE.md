@@ -5,6 +5,10 @@ changes, the reverted ones with reasons, and seven traps that each cost real tim
 
 ## What changed to open a new set
 
+**Certified: 24 txn/s** (p99 161.6 ms, 100 % completion, confirmed over two runs).
+Progress in this set: **0 -> 12 -> 18 -> 24 txn/s** on the production 31-typology
+configuration. 30 txn/s currently measures p99 225.9 ms -- 13 % over the gate.
+
 **The SLA is p99 round trip < 200 ms**, with completion ≥ 99.9 %, measured over
 90-second stages.
 
