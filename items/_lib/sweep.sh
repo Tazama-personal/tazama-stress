@@ -15,7 +15,9 @@ CORE=${CORE:-core}; PG=${PG:-pg}
 LGHOST=${LGHOST:-jump}
 LG=${LG:-/opt/tazama-loadgen}; PGCTR=${PGCTR:-tazama-stack-postgres-1}
 RATES=${RATES:-"2 4 6 8 10 12 14"}
-DUR=${DUR:-30}; DRAIN=${DRAIN:-40}
+# 90s default: p99 over a 45s stage at 12 txn/s rests on 5 transactions, which is
+# not a percentile so much as a rumour. 90s doubles the sample at every rate.
+DUR=${DUR:-90}; DRAIN=${DRAIN:-60}
 SSHCFG=${SSHCFG:-$HOME/.ssh/config.tazama}
 S="ssh -F $SSHCFG"
 NP='export PATH=/root/.nvm/versions/node/v22.15.1/bin:$PATH'

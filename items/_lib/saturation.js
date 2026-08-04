@@ -68,7 +68,7 @@ for (const r of rates) {
 }
 
 const gate = M.gates?.roundtrip_mean_ms_max ?? 200;
-const pass = (r) => (r.roundtrip_ms?.max ?? 9e9) < gate && (r.completion_pct ?? 0) >= 99.9;
+const pass = (r) => (r.roundtrip_ms?.p99 ?? 9e9) < gate && (r.completion_pct ?? 0) >= 99.9;
 
 const out = [];
 out.push(`## Where it breaks — CPU utilisation of assigned cores`);

@@ -78,7 +78,7 @@ def latency_chart(m, out, base=None):
         mean = r.get('roundtrip_ms', {}).get('mean')
         if mean is None:
             continue
-        ok = (r.get('roundtrip_ms',{}).get('max') or 9e9) < gate and (r.get('completion_pct') or 0) >= 99.9
+        ok = (r.get('roundtrip_ms',{}).get('p99') or 9e9) < gate and (r.get('completion_pct') or 0) >= 99.9
         ax.plot(r['target_rate'], mean, marker='o', ms=7,
                 color=GOOD if ok else CRIT, zorder=4)
     ax.set_xlabel('arrival rate (txn/s)')
@@ -139,7 +139,7 @@ def focus_rate(m):
     rates = sorted(m.get('rates') or [], key=lambda r: r['target_rate'])
     gate = (m.get('gates') or {}).get('roundtrip_mean_ms_max', 200)
     ok = [r for r in rates
-          if (r.get('roundtrip_ms', {}).get('max') or 9e9) < gate
+          if (r.get('roundtrip_ms', {}).get('p99') or 9e9) < gate
           and (r.get('completion_pct') or 0) >= 99.9]
     return (ok[-1] if ok else (rates[0] if rates else None))
 

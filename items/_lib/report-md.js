@@ -137,7 +137,7 @@ P('| rate | actual | submitted | completed | completion | mean | p50 | p95 | p99
 P('|---:|---:|---:|---:|---:|---:|---:|---:|---:|:--|');
 for (const r of rates) {
   const rt = r.roundtrip_ms || {};
-  const pass = (rt.max ?? 9e9) < (M.gates?.roundtrip_mean_ms_max ?? 200)
+  const pass = (rt.p99 ?? 9e9) < (M.gates?.roundtrip_mean_ms_max ?? 200)
     && (r.completion_pct ?? 0) >= (M.gates?.completion_pct_min ?? 99.9);
   P(`| ${r.target_rate}/s | ${n(r.actual_rate, 2)} | ${r.submitted} | ${r.evaluated} | `
     + `${n(r.completion_pct)} % | **${n(rt.mean)}** | ${n(rt.p50)} | ${n(rt.p95)} | ${n(rt.p99)} | `

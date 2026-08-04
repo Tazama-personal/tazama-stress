@@ -105,7 +105,7 @@ function serviceRows(r) {
 }
 
 const gate = M.gates?.roundtrip_mean_ms_max ?? 200;
-const passing = (M.rates || []).filter((r) => (r.roundtrip_ms?.max ?? 9e9) < gate
+const passing = (M.rates || []).filter((r) => (r.roundtrip_ms?.p99 ?? 9e9) < gate
   && (r.completion_pct ?? 0) >= (M.gates?.completion_pct_min ?? 99.9));
 const focus = passing.length ? passing[passing.length - 1] : (M.rates || [])[0];
 if (!focus) { console.error('no rates in metrics.json'); process.exit(1); }

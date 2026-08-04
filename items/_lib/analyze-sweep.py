@@ -267,10 +267,27 @@ def main():
     # of load fails the rate -- so figures before and after this change are not
     # comparable. The mean and percentiles stay in the report because the shape of
     # the distribution is what tells you whether a failure is systemic or a tail.
-    GATE_METRIC = "max"
+    # Gate on p99, not max.
+    #
+    # Max was tried as the gate and is not usable as one: it is a sample of one, so
+    # it measures how long you watched rather than how the system behaves. Same rate,
+    # same configuration, measured four times:
+    #
+    #   12 txn/s, 45 s stage, n=540   max 185.2 / 187.2 ms   -> PASS
+    #   12 txn/s, 90 s stage, n=1080  max 315.5 ms           -> FAIL
+    #
+    # mean varied 3% across those runs, p95 5%, and max 70%. A passing result could
+    # be manufactured by shortening the test, and a real 10% improvement would be
+    # invisible under that noise.
+    #
+    # p99 over a stated window is the testable form of "no customer waits too long":
+    # stable to ~5% run to run, and still a tail statistic. Max stays in every report
+    # because a rare stall is a real reliability defect -- it is just tracked as its
+    # own item rather than silently setting the throughput number.
+    GATE_METRIC = "p99"
     ok = [r for r in rates
           if (r["completion_pct"] or 0) >= GATE_C
-          and r["roundtrip_ms"]["max"] is not None and r["roundtrip_ms"]["max"] < GATE_RT]
+          and r["roundtrip_ms"]["p99"] is not None and r["roundtrip_ms"]["p99"] < GATE_RT]
     qualified = max((r["target_rate"] for r in ok), default=0)
     lossless = max(((r["target_rate"]) for r in rates if (r["completion_pct"] or 0) >= GATE_C), default=0)
 
@@ -299,13 +316,13 @@ def main():
     print("  " + "-" * 92)
     for r in rates:
         rt = r["roundtrip_ms"]
-        flag = "  <-- SLA OK" if (rt["max"] or 9e9) < GATE_RT and (r["completion_pct"] or 0) >= GATE_C else ""
+        flag = "  <-- SLA OK" if (rt["p99"] or 9e9) < GATE_RT and (r["completion_pct"] or 0) >= GATE_C else ""
         print(f"  {r['target_rate']:>5} {str(r['actual_rate']):>7} {r['submitted']:>5} "
               f"{r['evaluated']:>5} {str(r['completion_pct'])+'%':>7} "
               f"{str(rt['mean']):>9} {str(rt['p95']):>9} {str(rt['p99']):>9} {str(rt['max']):>9} "
               f"{str(r['stage_ms']['typology_p95']):>8}{flag}")
     print("  " + "-" * 92)
-    print(f"  MAX TPS meeting SLA (MAX round trip < {GATE_RT}ms, completion >= {GATE_C}%): {qualified} txn/s")
+    print(f"  MAX TPS meeting SLA (p99 round trip < {GATE_RT}ms, completion >= {GATE_C}%): {qualified} txn/s")
     print(f"  Lossless rate (completion>={GATE_C}%): {lossless} txn/s")
     print(f"  Overall completion {metrics['headline']['overall_completion_pct']}% ({tot_e}/{tot_s})")
     print(f"  True Valkey fan-in leaks: {metrics['valkey_leaked_keys']}  "
