@@ -5,9 +5,30 @@ changes, the reverted ones with reasons, and seven traps that each cost real tim
 
 ## What changed to open a new set
 
-**Certified: 24 txn/s** (p99 161.6 ms, 100 % completion, confirmed over two runs).
-Progress in this set: **0 -> 12 -> 18 -> 24 txn/s** on the production 31-typology
-configuration. 30 txn/s currently measures p99 225.9 ms -- 13 % over the gate.
+**Certified: 26 txn/s** (p99 154.8 ms, 100 % completion). Ceiling located by
+bisection: 26 passes with 23 % margin, 28 misses by 25 % (p99 249.5 ms).
+Progress in this set: **0 -> 12 -> 18 -> 24 -> 26 txn/s** on the production
+31-typology configuration.
+
+**At the ceiling the host is 52.3 % busy and no service exceeds 32 % of its
+assigned CPU.** 100 % utilisation inside the SLA does not exist on this system --
+latency collapses at roughly half utilisation, because a transaction is 85 NATS
+messages across five hops and completes only when the *slowest of 34* parallel
+rules answers. Queueing on any hop lands the slowest draw outside the budget while
+the average path, and therefore CPU, still looks comfortable.
+
+That is why every change that reduced CPU did nothing, and every change that
+removed **stalls or messages** worked:
+
+| change | mechanism | result |
+|---|---|---|
+| Valkey snapshots off | removed a periodic 2 s stall | 0 -> 12 |
+| network-map index | less work per rule result | 12 -> 18 |
+| TP -> TADProc batching | 101 -> 85 messages/txn | 18 -> 24 |
+| bisection | — | -> **26** |
+| TMS batched writes | less CPU | no change |
+| prepared statements | −43 % Postgres CPU | no change |
+| rule shard to `.34` | −43 % rule CPU on core | **worse** |
 
 **The SLA is p99 round trip < 200 ms**, with completion ≥ 99.9 %, measured over
 90-second stages.
@@ -264,6 +285,78 @@ TADProc (decode) and NATS simultaneously -- three of the top four CPU consumers.
 
 </details>
 
+## The biggest finding is not reproducible on this rig
+
+`pg_stat_statements` is now installed (`shared_preload_libraries`, extension in
+all five databases, `_lib/pgss.sh reset|report`).
+
+Ranked on **this rig** at 26 txn/s, the most expensive query in the platform
+averages **1.24 ms** and returns **1 row**; the rule queries average 0.15–0.76 ms
+at ~25 rows per call. Total database time is ~13 ms per transaction, about 8 % of
+the 154 ms p99. **Nothing in the database is a bottleneck here.**
+
+Ranked on a **production-scale** dataset (supplied externally), the same rules
+read very differently:
+
+| rule | query intent | mean | rows |
+|---|---|---:|---:|
+| 090 | money-laundering ring branching factor, 3 CTEs | 104.7 ms | 90 000 |
+| 006 | last N amounts to debtor | 98.7 ms | 270 000 |
+| **054** | **Benford's Law chi-square, debtor, ALL history** | **97.4 ms** | **141 669 794** |
+| 018 | MAX(amount) to debtor in window | 94.4 ms | 90 000 |
+| **063** | **Benford's Law chi-square, creditor, ALL history** | **80.3 ms** | **141 669 777** |
+| 021/027 | historical amounts, `array_agg`, no LIMIT | 54.8 ms | 88 651 120 |
+
+Same queries, datasets orders of magnitude apart: this rig has 490 k pacs008 rows
+and ~50 hot accounts, so "all history for this debtor" finds a few dozen rows. In
+production it finds millions.
+
+**This also explains a false negative recorded earlier in this set.** A run with
+`log_min_duration_statement = 100ms` concluded "no rule query exceeded 100 ms".
+Four of the five means above are 94–105 ms — the threshold was chosen arbitrarily
+and filtered out almost exactly the queries that matter.
+
+### The defect, from the deployed SQL
+
+`rule-054` and `rule-063` (identical but for `destination`/`source`):
+
+```sql
+WITH all_success AS (
+  SELECT DISTINCT EndToEndId FROM transaction
+  WHERE destination = $1
+    AND CreDtTm::timestamptz <= $2::timestamptz   -- upper bound ONLY
+    AND TxTp = 'pacs.002.001.12' AND TxSts = 'ACCC' AND TenantId = $3)
+SELECT t.Amt FROM transaction AS t
+  JOIN all_success s USING (EndToEndId)
+WHERE t.TxTp = 'pacs.008.001.10' AND t.TenantId = $3;   -- no LIMIT, no window
+```
+
+Three compounding problems:
+
+1. **No lower time bound.** Every transaction the account has ever made. Cost
+   grows forever as history accumulates: a rule that is free today becomes
+   unusable later with no code change.
+2. **The outer query has no account predicate** — only `TxTp` and `TenantId` —
+   so it relies entirely on the join to constrain rows.
+3. **`CreDtTm::timestamptz` is a cast on a text column**, non-sargable, so the
+   `credttm` index cannot serve a range scan. Documented in item-set-001 §3.
+
+**This is a different class of problem from everything else in this set.** Those
+were rate-dependent; this is *history*-dependent, so it worsens over time
+regardless of throughput and will not appear on this rig until the data grows.
+
+**It cannot be validated here.** At 25 rows per call the bounded and unbounded
+forms measure identically, so a green result on this rig would prove nothing. It
+needs a production-scale dataset.
+
+**And it is a detection-semantics decision, not only performance.** "Benford's Law
+over all history" and "over the last N transactions" are different fraud tests,
+and the rule's calibrated thresholds may assume the former. Whoever owns the rule
+has to agree the bounded form still detects what it is meant to. The statistical
+argument is that a first-digit distribution is stable well before a million
+samples, so a few thousand recent transactions should give the same chi-square to
+more precision than the thresholds use — but that is an argument, not a decision.
+
 ## Queued work, in evidence order
 
 0. **Per-rule tail is now the whole problem.** Capture the slowest individual
@@ -271,12 +364,33 @@ TADProc (decode) and NATS simultaneously -- three of the top four CPU consumers.
    in a rule process, a cold Postgres buffer read, a pool checkout wait. None
    appear in CPU, memory or stage instrumentation as currently collected.
 
-1. **Find the serialisation point.** At 24–30 txn/s latency goes 105 → 786 →
-   7,776 ms while no service exceeds 41 % of its assigned CPU and the host sits at
-   63 %. Memory and IO profiling were added specifically to look where CPU cannot.
-2. **Per-rule tail.** The max gate is decided by the slowest of 34 rules. Capture
-   the slowest individual transactions and find what those rules were doing.
-3. **Deploy the two built-but-unshipped changes** from item-set-001 §4: the slim
-   map to TADProc (~310 KB/txn of 730) and evaluation rows storing map identity
-   (83 % of every row).
-4. **Publish `frms-coe-lib` and rebuild** so the pool bound stops being a shim.
+1. **Bound the unbounded-history rules** (054, 063, 021/027, and audit the rest).
+   Biggest available win *in production*, invisible here. Needs a semantics
+   decision from the rule owner and a production-scale dataset to verify.
+2. **Publish `frms-coe-lib` and rebuild every service against it.** Three separate
+   changes are currently alive only as in-container patches that any
+   `docker compose up -d` erases: the pg pool bound, the prepared-statement shim,
+   and the `typologyResults` protobuf field. The branch is pushed and contains all
+   of them properly.
+3. **The remaining transit.** 85 messages per transaction; the fan-out is 68 of
+   them (34 ED->rule, 34 rule->TP) and is inherent to having 34 rules. TP->TADProc
+   is ~15 after batching, not 1, because typologies complete across several rule
+   arrivals -- there is more batching headroom there, at the cost of latency.
+4. **ED -> rule payload.** Each rule receives the full network map and uses it only
+   to find its own `cfg` via a nested scan of all 283 rule entries. Fixing it means
+   republishing `rule-executer` and rebuilding 33 images, and rules sit at 9 %
+   utilisation, so it is low value on this hardware.
+
+## What 100 txn/s needs, restated
+
+Measured: **~250 CPU-ms per transaction** at the ceiling, so 100 txn/s needs
+**25 cores** against the 16 this host has, before latency is considered -- and
+latency breaks first, at 52 % utilisation.
+
+Three routes were identified. One is now closed by measurement:
+
+| route | status |
+|---|---|
+| a second host | **closed** -- item-09, measured twice. The cross-host NATS hop costs more than the freed CPU buys, because a transaction waits for the slowest of 34 rules and per-message latency compounds through the fan-out instead of averaging out. |
+| fewer typologies per transaction | open. 31 x 34 = 283 rule-instances is the cost driver. Identical code and rules cost TP 24.8 CPU-ms/txn on a 1-typology map and 122.76 on the 31-typology map. **This is the only lever with a multiple in it, and it is a business decision.** |
+| a single larger host | open. ~25 cores at today's per-transaction cost, plus the latency cliff still has to be addressed. |
