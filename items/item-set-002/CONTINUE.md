@@ -357,6 +357,55 @@ argument is that a first-digit distribution is stable well before a million
 samples, so a few thousand recent transactions should give the same chi-square to
 more precision than the thresholds use — but that is an argument, not a decision.
 
+## Valkey: 269 commands per transaction, and the O(R^2) that is still there
+
+Measured with `valkey-cli CONFIG RESETSTAT` then 600 transactions at 20 txn/s:
+
+| command | per txn | usec each | issued by |
+|---|---:|---:|---|
+| `sadd` | **65** | 6.22 | TP (34) + TADProc (31) |
+| `multi` / `exec` | **65** each | 1.04 / 15.91 | both fan-ins |
+| `smembers` | **35** | 12.67 | **TP re-reading the growing set** |
+| `scard` | 31 | 1.24 | TADProc |
+| `get`/`set`/`del` | 8 | — | DataCache |
+| **total** | **269** | | |
+
+**TP issues 34 sequential `MULTI[SADD, SMEMBERS]` round trips per transaction**,
+each returning the entire accumulated set, so it protobuf-decodes sum(1..34) =
+**595 members per transaction**. Quadratic in rule count. 33 of those 34 reads are
+discarded, because a typology whose rule results are incomplete is skipped.
+
+Valkey server time is only ~1.9 ms/txn, so this is not a Valkey CPU problem -- at
+48 txn/s that is 9 % of its single core. The cost is **34 sequential round trips
+on the critical path** plus the decode work inside TP, and sequential round trips
+consume no CPU while waiting, which is why every instrument in this repo has been
+blind to them.
+
+### The O(1) design, prototyped and reverted
+
+`MULTI[SADD, SCARD]` is O(1) and decodes nothing; read the set back once, when the
+count reaches the map's **total distinct rule count**. That takes 34 SMEMBERS to 1
+and 595 decodes to 34.
+
+Gating on the TOTAL rule count is the correction to the earlier attempt that gated
+on the SMALLEST typology's rule count and lost half the verdicts (item-set-001 §3).
+
+**Why it is not shipped.** It changes TP's intermediate behaviour: a typology that
+needs only a subset of rules can no longer complete early -- it waits for all 34.
+End to end that is equivalent, because TADProc writes a verdict only once every
+typology has reported and every typology needs its own rules, so the last rule
+gates the transaction either way. But 13 unit tests legitimately assert the
+incremental behaviour, and updating them rewrites their *intent* rather than
+renaming a field. Two attempts at clever TP changes in this session shipped
+correctness bugs; this one needs a clear head and a completion check, not a rushed
+test rewrite.
+
+The aggregation function also needs one change alongside it, already identified:
+`ruleResultAggregation` selects typologies containing the ARRIVING rule, which is
+correct only while the set is re-read on every result. With a single read at the
+end it must iterate every typology (`index.byIdCfg.values()`), or it silently
+drops the other 30.
+
 ## Queued work, in evidence order
 
 0. **Per-rule tail is now the whole problem.** Capture the slowest individual
