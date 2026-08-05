@@ -10,9 +10,11 @@
 // The breaking point is the first service to approach 100%: past that, more
 // arrival rate only builds queue.
 //
-// Services that cannot be scaled are marked. NATS and Valkey are single-threaded
-// by design, so no configuration change gives them more CPU -- when one of those
-// saturates, the only fixes are less work per transaction or another instance.
+// Services that cannot be scaled are marked. Valkey is genuinely single-threaded
+// (C, one event loop), so no configuration change gives it more CPU. NATS is Go
+// and uses GOMAXPROCS across every core -- it was previously mislabelled as
+// single-threaded here, which made 32% of one core read as near-saturation when
+// it was 2% of the host.
 
 const fs = require('fs');
 const path = require('path');
@@ -27,7 +29,10 @@ const ASSIGNED = {
   'tazama-tadp-1': { cores: 4, name: 'TADProc', scalable: true },
   'tazama-tms-1': { cores: 2, name: 'TMS', scalable: true },
   'tazama-ef-1': { cores: 1, name: 'event-flow', scalable: true },
-  'tazama-nats-1': { cores: 1, name: 'NATS', scalable: false },
+  // NATS is Go and uses GOMAXPROCS across every core -- it is NOT single-threaded.
+  // Labelling it as one core made 32% of one core read as near-saturation when it
+  // was 2% of the host. Highest ever observed on this rig: 44% of a single core.
+  'tazama-nats-1': { cores: 16, name: 'NATS', scalable: true },
   'tazama-valkey-1': { cores: 1, name: 'Valkey', scalable: false },
 };
 

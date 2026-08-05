@@ -45,11 +45,12 @@ const STAGE_OF = {
 // Assigned capacity is the Node cluster worker count (MAX_CPU); no cgroup CPU
 // limits are set on this deployment, so a service with MAX_CPU=2 can use at most
 // two cores' worth and 100% utilisation means it is out of headroom.
-// Single-threaded services (NATS, Valkey, Postgres backends per connection) cap
-// at one core regardless of configuration.
+// Valkey is genuinely single-threaded and caps at one core. NATS is Go and scales
+// across cores, so it is assigned the host's full complement.
 const ASSIGNED_CORES = {
   'tazama-tp-1': 8, 'tazama-ed-1': 4, 'tazama-tadp-1': 4, 'tazama-tms-1': 2,
-  'tazama-ef-1': 1, 'tazama-nats-1': 1, 'tazama-valkey-1': 1,
+  // NATS is Go (GOMAXPROCS across all cores), so it is not capped at one.
+  'tazama-ef-1': 1, 'tazama-nats-1': 16, 'tazama-valkey-1': 1,
 };
 const RULE_CORES = 1;   // every rule container runs a single process
 
