@@ -6,6 +6,7 @@
 
 Writes into <item-dir>/charts/:
     latency.png    round trip vs arrival rate, with the gate drawn
+    scatter.png    every individual transaction, so spikes and baseline separate
     services.png   CPU-ms per transaction per container
     memory.png     footprint and high-water mark per container
     io.png         block IO per transaction per container
@@ -137,6 +138,70 @@ def grouped_hbar(rows, title, xlabel, path, top=12):
     return save(fig, path)
 
 
+def scatter_chart(item, out, gate=200):
+    """Every transaction as one point, against wall-clock time.
+
+    Percentiles compress a run into a number and hide its shape. This shows the
+    shape: a dense band that IS the system's behaviour, and isolated points above
+    it that are stalls. Those are different problems -- the band moves with load
+    and with real optimisation, a stall does not -- and a percentile cannot tell
+    you which one you are looking at.
+
+    Points above the gate are drawn in the warning colour and counted, so "a few
+    outliers" and "the baseline has drifted up" can never be confused.
+    """
+    ev = os.path.join(item, 'evidence')
+    ing, wr = {}, {}
+    try:
+        for line in open(os.path.join(ev, 'ingest_at.csv')):
+            f = line.strip().split(',')
+            if len(f) >= 2:
+                ing[f[0]] = float(f[1])
+        for line in open(os.path.join(ev, 'written_at.csv')):
+            f = line.strip().split(',')
+            if len(f) >= 2:
+                wr[f[0]] = float(f[1])
+    except OSError:
+        return None
+    pts = [(ing[m], (wr[m] - ing[m]) * 1000.0) for m in ing if m in wr]
+    if len(pts) < 20:
+        return None
+    t0 = min(p[0] for p in pts)
+    xs = [(t - t0) for t, _ in pts]
+    ys = [ms for _, ms in pts]
+
+    over = [(x, y) for x, y in zip(xs, ys) if y >= gate]
+    under = [(x, y) for x, y in zip(xs, ys) if y < gate]
+
+    fig, ax = plt.subplots(figsize=(8.2, 4.2))
+    if under:
+        ax.scatter([p[0] for p in under], [p[1] for p in under], s=7, alpha=0.30,
+                   color=ACCENT, linewidths=0, zorder=3, label=f'under gate ({len(under)})')
+    if over:
+        ax.scatter([p[0] for p in over], [p[1] for p in over], s=26, alpha=0.85,
+                   color=CRIT, linewidths=0, zorder=4, label=f'over gate ({len(over)})')
+    ax.axhline(gate, color=CRIT, lw=1.4, ls=(0, (5, 4)), zorder=2)
+    ax.text(max(xs), gate, f' SLA {gate} ms ', color=CRIT, va='bottom', ha='right', fontsize=9)
+
+    ordered = sorted(ys)
+    p99 = ordered[min(int(len(ordered) * 0.99), len(ordered) - 1)]
+    ax.axhline(p99, color=SERIES2, lw=1.2, zorder=2)
+    ax.text(0, p99, f' p99 {p99:.0f} ms ', color=SERIES2, va='bottom', ha='left', fontsize=9)
+
+    # Log scale: with a dense band near 60 ms and rare points near 1000, a linear
+    # axis flattens the band into a line and the shape is exactly what this chart
+    # is for.
+    ax.set_yscale('log')
+    ax.set_ylabel('round trip (ms, log scale)')
+    ax.set_xlabel('seconds into the run')
+    pct = 100.0 * len(over) / len(ys)
+    ax.set_title(f'Every transaction — {len(ys)} points, {len(over)} over the gate ({pct:.2f} %)',
+                 loc='left', fontsize=11, color=INK)
+    ax.legend(frameon=False, fontsize=9, loc='upper left')
+    ax.grid(axis='x', visible=False)
+    return save(fig, os.path.join(out, 'scatter.png'))
+
+
 def hbar(rows, title, xlabel, path, top=14):
     rows = [r for r in rows if r[1] is not None and r[1] > 0][:top]
     if not rows:
@@ -179,6 +244,7 @@ def main():
     os.makedirs(out, exist_ok=True)
 
     written = [latency_chart(m, out, base)]
+    written.append(scatter_chart(item, out, (m.get('gates') or {}).get('roundtrip_mean_ms_max', 200)))
     f = focus_rate(m)
     if f:
         rate = f['target_rate']
