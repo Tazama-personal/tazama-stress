@@ -24,3 +24,7 @@ Thumbs.db
 *~
 .idea/
 .vscode/
+
+# local credentials — never commit
+ACCESS.local.md
+*.local.md

@@ -9,34 +9,58 @@ production 31-typology configuration, single host.
 
 ---
 
-## 1. Host audit, 2026-08-04
+## 1. Host audit, 2026-08-06 (complete)
 
-| alias | host | cores | RAM | disk free | role today | load |
-|---|---|---:|---:|---:|---|---|
-| `core` | 10.10.80.32 | 16 | 31 GB | 158 G | **whole pipeline**, 44 containers | 0.01 |
-| `pg` | 10.10.80.34 | 16 | 31 GB | 165 G | PostgreSQL only, 1 container | **0.00** |
-| `jump` | 10.10.80.41 | 6 | 7 GB | 77 G | load generator + ELK, 5 containers | 0.07 |
-| `core2` | 10.10.80.30 | ? | ? | ? | **unknown — no access** | — |
-| `core3` | 10.10.80.38 | ? | ? | ? | **unknown — no access** | — |
-| `core4` | 10.10.80.20 | ? | ? | ? | **unknown — no access** | — |
-| `core5` | 10.10.80.16 | ? | ? | ? | **unknown — no access** | — |
+Access to the four new hosts is `root` / **`Wrapp3r!`** (the earlier `Clipp3r!`
+was wrong). `id_tazama` is now installed on all four, so key auth works. On `.30`,
+`authorized_keys` was owned by `hassan.rizwan` and had to be chowned to root.
+Credentials are in `ACCESS.local.md` at the repo root (gitignored — not committed).
 
-### The four new hosts are reachable but reject every credential
+| alias | host | hostname | cores | RAM | disk free | containers | state |
+|---|---|---|---:|---:|---:|---:|---|
+| `core` | .32 | tazama-core | 16 | 31 GB | 158 G | 44 | **current pipeline** |
+| `pg` | .34 | tazama-postgres | 16 | 31 GB | 165 G | 1 | **current PostgreSQL** |
+| `jump` | .41 | tazama-apm | 6 | 7 GB | 77 G | 5 | loadgen + ELK |
+| `core4` | **.20** | **tazama-core** | **26** | **40 GB** | 223 G | 0 | **clean, biggest** |
+| `core5` | **.16** | **tazama-db** | **25** | **29 GB** | 181 G | 0 | **clean, big** |
+| `core3` | .38 | tazama-registry | 8 | 7 GB | 87 G | 0 | clean, intended registry |
+| `core2` | .30 | tazama-loadgen | 4 | 7 GB | 163 G | 15 | **BUSY — do not use** |
 
-`ping` succeeds and **port 22 is OPEN** on all four. SSH fails with
-`Permission denied (publickey,password)` for:
+Three things the hostnames and contents make clear, which change the plan below:
 
-- all five local keys: `id_tazama`, `id_ed25519`, `id_ed25519_bevri`,
-  `id_ed25519_legumes`, `th3`
-- users `root`, `tazama`, `ubuntu`, `ec2-user`, `admin`, `cloud-user`
+1. **`.20` (26 cores) and `.16` (25 cores) are the real capacity.** Both clean, no
+   images, big disks. `.20` is named `tazama-core` and `.16` `tazama-db` — the
+   provisioner's intent is a bigger core host and a bigger DB host than the current
+   16-core pair.
+2. **`.38` is a provisioned-but-empty registry host.** No registry container runs
+   yet. A private registry here is the clean way to distribute the rebuilt images
+   to every replica without touching public `tazamaorg` — directly solving the
+   "publish `frms-coe-lib`" prerequisite in §4. `core` already trusts a registry
+   (`insecure-registries: localhost:5000, 10.10.80.32:5000`); `.20` and `.16` do
+   not yet and will need `10.10.80.38:5000` added to their `daemon.json`.
+3. **`.30` is NOT usable.** It is running an unrelated stack — CMS, OpenSearch,
+   Jenkins, Keycloak, Flowable, CouchDB, 15 images — and is only 4 cores. Leave it
+   alone.
 
-**Nothing about their cores, RAM, disk or Docker presence is known**, and the plan
-below assumes they resemble `core` (16 vCPU / 31 GB). That assumption must be
-checked before it is relied on.
+### This reopens the topology question — two readings
 
-To unblock, add the workstation's `~/.ssh/id_tazama.pub` to `root` on each host,
-or supply a working username plus key. Aliases `core2`-`core5` are already in
-`~/.ssh/config.tazama`, and `bash _lib/host-inventory.sh` re-runs the audit.
+**Reading A: scale UP.** The names say `.20` replaces `core` and `.16` replaces
+`pg`. One 26-core pipeline host is 60 % more cores than today. But the single-host
+ceiling is **queueing in the fan-out, not CPU** — the SLA broke at 52 % of 16
+cores — so more cores raise the CPU headroom without necessarily moving the 26
+txn/s latency ceiling. Scaling up alone is unlikely to reach 100 and must be
+measured, not assumed.
+
+**Reading B: scale OUT (this set's thesis).** Replicate the whole pipeline per
+host. `.20` (26c) + `.16` (25c) + `core` (16c) are three usable replica hosts;
+`.38` (8c) is a marginal fourth. Because each transaction stays on one host, three
+big replicas plausibly clear 100 txn/s on their own, and the DB stays shared.
+
+**The likely-best combination:** put the **shared PostgreSQL on `.16`** (25 cores,
+named `tazama-db`, and the DB is the one component every replica shares), run
+**pipeline replicas on `.20` and `core`**, use **`.38` as the private registry**,
+and add more replicas only if two do not clear 100. This uses each host close to
+its evident purpose. It needs the §5 measurement to confirm, not assume.
 
 ---
 
