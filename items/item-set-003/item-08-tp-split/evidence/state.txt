@@ -1,0 +1,6 @@
+loadgen_host=jump
+stacks=core5
+captured_at=2026-08-06T12:08:54Z
+valkey_unttled_sets_core5=0
+valkey_leaked=0
+pacs002_rows=720410

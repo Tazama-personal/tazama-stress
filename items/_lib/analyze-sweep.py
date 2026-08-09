@@ -63,6 +63,14 @@ def read_snapshot(path):
                 ctr["__nats__"] = tuple(int(x) for x in f[1:5])
             except ValueError:
                 pass
+        elif len(f) == 3 and f[0] == "hostio":
+            # Host-level disk bytes. On cgroup v1 hosts (.20, .16) per-container IO is
+            # unattributable -- buffered writeback lands on the root cgroup, so every
+            # container reads zero -- and this is the only disk signal available there.
+            try:
+                ctr["__hostio__"] = tuple(int(x) for x in f[1:3])
+            except ValueError:
+                pass
     return ctr, host
 
 
@@ -136,6 +144,19 @@ def cpu_delta(ev, hostkey, rate, txns):
             "procs_running_end": ha[2],
             "window_cpu_sec": round(d_tot / 100.0, 1),
         }
+    # Host-level disk IO, differenced like CPU. On cgroup v1 stack hosts this is the
+    # ONLY disk signal that exists, because buffered writeback is never attributed to
+    # a container's blkio cgroup there -- so per-container io is legitimately absent
+    # rather than zero, and reading zero per container must not be mistaken for an
+    # idle disk.
+    hio_b, hio_a = b.get("__hostio__"), a.get("__hostio__")
+    if isinstance(hio_b, tuple) and isinstance(hio_a, tuple) and txns:
+        d_r, d_w = hio_a[0] - hio_b[0], hio_a[1] - hio_b[1]
+        if d_r >= 0 and d_w >= 0:
+            out["host_io"] = {
+                "read_kb_per_txn": round(d_r / txns / 1024, 2),
+                "write_kb_per_txn": round(d_w / txns / 1024, 2),
+            }
     return out
 
 
@@ -197,10 +218,17 @@ def main():
 
     # Fail loudly if evidence collection produced nothing -- an empty run must not
     # be reported as a result.
+    # msgids_R<rate>.txt is the aggregate; msgids_R<rate>_stack_<host>.txt is the same
+    # transactions partitioned by which stack served them. Counting both would double
+    # every total, and int("4_stack_core4") would raise in the rate loop below, so the
+    # per-stack files are matched separately throughout.
+    def is_rate_file(f):
+        return (f.startswith("msgids_R") and f.endswith(".txt")
+                and "_stack_" not in f)
+
     total_ids = sum(
         sum(1 for l in open(os.path.join(ev, f)) if l.strip())
-        for f in os.listdir(ev)
-        if f.startswith("msgids_R") and f.endswith(".txt")
+        for f in os.listdir(ev) if is_rate_file(f)
     )
     if total_ids == 0:
         print("\n  EVIDENCE COLLECTION FAILED: 0 msgIds captured.")
@@ -210,7 +238,7 @@ def main():
 
     rates = []
     for f in sorted(os.listdir(ev)):
-        if not (f.startswith("msgids_R") and f.endswith(".txt")):
+        if not is_rate_file(f):
             continue
         r = int(f[len("msgids_R"):-4])
         ids = [l.strip() for l in open(os.path.join(ev, f)) if l.strip()]
@@ -231,8 +259,18 @@ def main():
         s = summ.get(r, {})
         # Per-service attribution for this stage. Denominator is transactions
         # actually completed, so cpu_ms_per_txn stays honest when completion < 100%.
+        # Host keys are discovered from the evidence rather than hardcoded. The rig
+        # was one pipeline host plus one database host ("core", "pg"); item-set-003
+        # runs N pipeline hosts plus TWO database hosts (raw_history on .32,
+        # event_history/evaluation/configuration on .38), and hardcoding the old pair
+        # silently dropped every new host's CPU attribution -- the report would look
+        # complete while attributing nothing to the hosts actually doing the work.
         services = {}
-        for hk in ("core", "pg"):
+        for hk in sorted({
+            f[len("cpu_"):-len(f"_{r}_before.psv")]
+            for f in os.listdir(ev)
+            if f.startswith("cpu_") and f.endswith(f"_{r}_before.psv")
+        }):
             d = cpu_delta(ev, hk, r, ev_n or len(ids))
             if d:
                 services[hk] = d
@@ -240,6 +278,35 @@ def main():
         if rule_rows:
             services["rules"] = rule_rows
             services["rules_total_mean_ms"] = round(sum(x["mean_ms"] for x in rule_rows), 1)
+
+        # Per-stack round trip. Every transaction is served end to end by exactly one
+        # stack, so this partitions the SAME transactions rather than re-measuring.
+        # Reported because the aggregate p99 can sit inside the gate while one stack
+        # is well outside it -- the other stacks carry the average and the scale-out
+        # looks healthier than it is.
+        per_stack = {}
+        for sf in sorted(os.listdir(ev)):
+            pre = f"msgids_R{r}_stack_"
+            if not (sf.startswith(pre) and sf.endswith(".txt")):
+                continue
+            hk = sf[len(pre):-4]
+            sids = [l.strip() for l in open(os.path.join(ev, sf)) if l.strip()]
+            srt = []
+            for m in sids:
+                w, i = written.get(m), ingest.get(m)
+                if w and i and w[0] is not None and i[0] is not None:
+                    srt.append((w[0] - i[0]) * 1000.0)
+            srt.sort()
+            if not sids:
+                continue
+            sev = sum(1 for m in sids if m in written)
+            per_stack[hk] = {
+                "submitted": len(sids), "evaluated": sev,
+                "completion_pct": round(sev * 100.0 / len(sids), 1),
+                "p50": pct(srt, .5), "p95": pct(srt, .95),
+                "p99": pct(srt, .99), "max": pct(srt, 1.0),
+                "mean": round(sum(srt) / len(srt), 1) if srt else None,
+            }
         rates.append({
             "target_rate": r,
             "actual_rate": s.get("actual_rate"),
@@ -257,6 +324,7 @@ def main():
                          "typology_p50": pct(typs, .5), "typology_p95": pct(typs, .95),
                          "tadp_p95": pct(tadps, .95)},
             "services": services or None,
+            "per_stack": per_stack or None,
         })
     rates.sort(key=lambda x: x["target_rate"])
 
@@ -322,6 +390,25 @@ def main():
               f"{str(rt['mean']):>9} {str(rt['p95']):>9} {str(rt['p99']):>9} {str(rt['max']):>9} "
               f"{str(r['stage_ms']['typology_p95']):>8}{flag}")
     print("  " + "-" * 92)
+
+    # Per-stack breakdown. Only printed when more than one stack served load, since
+    # with a single stack it is identical to the aggregate. A stack whose p99 is
+    # outside the gate is flagged even when the aggregate passes -- that combination
+    # is the specific way a scale-out looks healthy while one host is failing.
+    multi = [r for r in rates if r.get("per_stack") and len(r["per_stack"]) > 1]
+    if multi:
+        print(f"  PER-STACK round trip (same transactions, partitioned by serving stack)")
+        print(f"  {'rate':>5} {'stack':>8} {'sub':>6} {'compl':>7} "
+              f"{'mean':>8} {'p95':>8} {'p99':>8} {'max':>9}")
+        print("  " + "-" * 92)
+        for r in multi:
+            for hk, s in sorted(r["per_stack"].items()):
+                bad = " <-- OUTSIDE GATE" if (s["p99"] or 0) >= GATE_RT else ""
+                print(f"  {r['target_rate']:>5} {hk:>8} {s['submitted']:>6} "
+                      f"{str(s['completion_pct'])+'%':>7} {str(s['mean']):>8} "
+                      f"{str(s['p95']):>8} {str(s['p99']):>8} {str(s['max']):>9}{bad}")
+        print("  " + "-" * 92)
+
     print(f"  MAX TPS meeting SLA (p99 round trip < {GATE_RT}ms, completion >= {GATE_C}%): {qualified} txn/s")
     print(f"  Lossless rate (completion>={GATE_C}%): {lossless} txn/s")
     print(f"  Overall completion {metrics['headline']['overall_completion_pct']}% ({tot_e}/{tot_s})")

@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# EXPERIMENT: typology-processor alone on .20, every other service on .16.
+#
+#   docker compose -p tazamatp -f tp-remote-on-20.yml up -d
+#
+# Tests the proposal of giving TP its own machine, so the 26-core host is spent on
+# the largest single CPU consumer (TP: 45.78 CPU-ms/txn, 34.2 % of stack CPU) while
+# the core services and the 33 rules get .16 to themselves.
+#
+# TP reaches .16's NATS and Valkey over their PUBLISHED ports, because they are
+# per-stack services on the other host:
+#     NATS    10.10.80.16:14222  (container 4222)
+#     Valkey  10.10.80.16:16379  (container 6379)
+# and its own configuration database directly, as every service does.
+#
+# What this necessarily changes, and why it is the thing being measured: TP is the
+# FAN-IN point. All 34 rule results per transaction converge on it, and it sends
+# ~15 batched messages on to TADProc, so roughly 49 messages per transaction now
+# cross between .16 and .20 instead of staying on a local bus. A transaction
+# completes only when the SLOWEST of 34 rules has been processed, so its latency is
+# the maximum of 34 draws rather than the mean -- cross-host latency on the fan-in
+# does not average away, it shifts the maximum.
+#
+# The 269 Valkey commands per transaction that TP issues also cross the network now,
+# where they were loopback before.
+#
+# Prior measurements of splitting a pipeline across hosts (item-set-001 item-16,
+# item-set-002 item-09): p99 at 30 txn/s went 225.9 ms -> 1191.9 ms. This variant
+# moves TP rather than the rule tier, so ~49 crossings instead of ~68 -- less
+# traffic, but placed on the fan-in, which is the latency-critical direction. And
+# .20 is the host measured to stall ~215 ms on 2-4 % of round trips.
+
+services:
+  tp:
+    image: 10.10.80.30:5000/typology-processor:perf-multihost
+    restart: always
+    environment:
+      - FUNCTION_NAME=typology-processor
+      - NODE_ENV=production
+      - MAX_CPU=${TP_MAX_CPU:-8}
+      - SUPPRESS_ALERTS=true
+      - SIDECAR_HOST=127.0.0.1:15000
+      - APM_ACTIVE=false
+      - APM_SERVICE_NAME=typology-processor
+      - APM_URL=http://10.10.80.41:8200
+      - APM_SECRET_TOKEN=
+      - LOG_LEVEL=error
+      # NATS and Valkey live on .16 with this stack; reach them on published ports
+      - STARTUP_TYPE=nats
+      - SERVER_URL=10.10.80.16:14222
+      - REDIS_DATABASE=0
+      - REDIS_AUTH=
+      - REDIS_IS_CLUSTER=false
+      - REDIS_SERVERS=[{"host":"10.10.80.16","port":16379}]
+      - DISTRIBUTED_CACHETTL=300
+      - DISTRIBUTED_CACHE_ENABLED=false
+      - LOCAL_CACHETTL=300
+      - LOCAL_CACHE_ENABLED=true
+      # configuration database, same as every other service
+      - CONFIGURATION_DATABASE=configuration
+      - CONFIGURATION_DATABASE_HOST=10.10.80.38
+      - CONFIGURATION_DATABASE_PORT=6432
+      - CONFIGURATION_DATABASE_USER=postgres
+      - CONFIGURATION_DATABASE_PASSWORD=unused
+      - CONFIGURATION_DATABASE_CERT_PATH=/usr/local/share/ca-certificates/ca-certificates.crt
+      - INTERDICTION_DESTINATION=global
+      - INTERDICTION_PRODUCER=interdiction-service
+    network_mode: host

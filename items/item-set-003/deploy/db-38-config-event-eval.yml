@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# configuration + event_history + evaluation on .38, fronted by PgBouncer.
+#
+#   docker compose -p tazamadb -f db-38-config-event-eval.yml up -d
+#
+# .38 holds these because the audit measured its commit latency within 0.7 % of the
+# best host in the rig (4765 fdatasync ops/s at 210 us/op vs 4796 at 208) while it is
+# the WORST host for a pipeline stack: memory bandwidth 890 collapsing to 844 under
+# load, and only 7.6 GB RAM. Those are weaknesses Postgres does not care about and a
+# Node fan-out does, so this pairing spends the rig's weakest stack host on the job
+# it is actually good at.
+#
+# The 7.6 GB of RAM is the one number to watch here, which is why shared_buffers is
+# 1.5 GB rather than the usual 25 % of RAM: three databases share this instance and
+# PgBouncer must be able to hold its server-side pools without pushing the box into
+# its 5 GB of swap. A swap-in on a database read is exactly the multi-millisecond
+# stall that lands outside the 200 ms budget once it hits the slowest of 34 rules.
+
+services:
+  postgres:
+    image: postgres:18
+    hostname: postgres
+    restart: always
+    environment:
+      - POSTGRES_HOST_AUTH_METHOD=trust
+      - POSTGRES_DB=postgres
+    command:
+      - postgres
+      # Lower than .32's 600: with PgBouncer multiplexing, the server side only
+      # needs 3 databases x default_pool_size plus headroom, and every backend costs
+      # RAM on a 7.6 GB host.
+      - -c
+      - max_connections=300
+      - -c
+      - shared_buffers=1536MB
+      - -c
+      - effective_cache_size=4GB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=256MB
+      - -c
+      - wal_buffers=32MB
+      - -c
+      - max_wal_size=4GB
+      - -c
+      - min_wal_size=1GB
+      - -c
+      - checkpoint_completion_target=0.9
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - effective_io_concurrency=200
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
+      - -c
+      - track_io_timing=on
+      - -c
+      - log_min_duration_statement=250ms
+    volumes:
+      - pgdata_cfg:/var/lib/postgresql
+      - ./init-38-config-event-eval.sql:/docker-entrypoint-initdb.d/00-CREATE.sql:ro
+    ports:
+      - "15432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+    shm_size: 512m
+
+  pgbouncer:
+    image: edoburu/pgbouncer:latest
+    hostname: pgbouncer
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./pgbouncer-38.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./userlist.txt:/etc/pgbouncer/userlist.txt:ro
+    ports:
+      - "6432:6432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 6432 -U postgres -d configuration"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  pgdata_cfg:

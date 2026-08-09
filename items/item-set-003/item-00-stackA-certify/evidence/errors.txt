@@ -1,0 +1,6 @@
+core4/tazama-tp-1 too_many_clients=0
+core4/tazama-tadp-1 too_many_clients=0
+core4/tazama-tms-1 too_many_clients=0
+core4/tazama-ef-1 too_many_clients=0
+core4/tazama-ed-1 too_many_clients=0
+core4/rules-aggregate too_many_clients=0

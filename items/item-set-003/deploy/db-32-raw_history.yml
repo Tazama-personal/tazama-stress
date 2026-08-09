@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# raw_history on .32, fronted by PgBouncer in transaction mode.
+#
+#   docker compose -p tazamadb -f db-32-raw_history.yml up -d
+#
+# .32 holds this database because the audit measured it as the best disk in the rig
+# (4796 fdatasync ops/s at 208 us/op, 657 MB/s sequential) and it has 32 GB for page
+# cache. raw_history is the read-hot database: all 33 rules query pacs008/pacs002.
+#
+# PgBouncer is mandatory rather than an optimisation. The 33 rules run the stock
+# published frms-coe-lib, whose builders call `new Pool(conf)` with no max and so
+# take node-postgres's default of 10 per pool. Three pools per rule is 30, about 990
+# across a rule tier, per stack. Both direct escapes are already closed by
+# measurement: max_connections=1000 cost ~50 % latency at every rate, and a
+# per-pool bound of 12 brought back exhaustion (211 too_many_clients, 134 lost
+# verdicts). Transaction pooling multiplexes ~990 client connections onto a few
+# dozen server connections instead.
+#
+# Transaction mode is safe here because nothing uses named prepared statements: those
+# only ever existed as the rule-pg-autoname.sh in-container shim, which is
+# deliberately not applied in this deployment.
+
+services:
+  postgres:
+    image: postgres:18
+    hostname: postgres
+    restart: always
+    environment:
+      # Lab network, and every service already connects as postgres with a throwaway
+      # password. trust keeps PgBouncer's server-side auth trivial and removes a
+      # userlist file that would silently drift from the server.
+      - POSTGRES_HOST_AUTH_METHOD=trust
+      - POSTGRES_DB=postgres
+    command:
+      - postgres
+      # 600 matches the certified baseline. Not 1000: item-36 measured that as ~50 %
+      # worse latency at every rate. With PgBouncer in front the server-side count
+      # stays near default_pool_size anyway, so this is headroom, not a target.
+      - -c
+      - max_connections=600
+      - -c
+      - shared_buffers=8GB
+      - -c
+      - effective_cache_size=24GB
+      - -c
+      - work_mem=16MB
+      - -c
+      - maintenance_work_mem=1GB
+      - -c
+      - wal_buffers=64MB
+      - -c
+      - max_wal_size=8GB
+      - -c
+      - min_wal_size=2GB
+      - -c
+      - checkpoint_completion_target=0.9
+      # Measured 208 us fdatasync and 657 MB/s sequential -- this is SAN/SSD-backed
+      # despite the guest reporting rotational=1, so the spinning-disk default of 4.0
+      # would push the planner to seq scans it does not need.
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - effective_io_concurrency=200
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
+      - -c
+      - track_io_timing=on
+      - -c
+      - log_min_duration_statement=250ms
+    volumes:
+      - pgdata_raw:/var/lib/postgresql
+      - ./init-32-raw_history.sql:/docker-entrypoint-initdb.d/00-CREATE.sql:ro
+    ports:
+      - "15432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+    shm_size: 1gb
+
+  pgbouncer:
+    image: edoburu/pgbouncer:latest
+    hostname: pgbouncer
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./pgbouncer-32.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./userlist.txt:/etc/pgbouncer/userlist.txt:ro
+    ports:
+      - "6432:6432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 6432 -U postgres -d raw_history"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  pgdata_raw:

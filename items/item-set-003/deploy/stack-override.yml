@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Pipeline overrides for the multi-host layout.
+#
+# tp and tadp come from the private registry on .30, built from
+# Tazama-personal feat/perf-multihost with frms-coe-lib baked in. Everything else --
+# the 33 rules, tms, ed, ef, admin -- runs stock tazamaorg images from Docker Hub,
+# because the only lib change they needed was the bounded Postgres pool and
+# PgBouncer does that job at the proxy instead.
+#
+# The `postgres` service is a socat shim that exists purely to satisfy the
+# `depends_on: postgres` in the upstream compose files. No service routes database
+# traffic through it: every service reaches its own database host directly via the
+# *_DATABASE_HOST env vars, which is the whole point of the split. It points at .38
+# so that anything resolving the bare hostname `postgres` still lands somewhere real.
+
+services:
+  tp:
+    image: 10.10.80.30:5000/typology-processor:perf-multihost
+    environment:
+      # TP is the fan-in point and the largest single consumer (34.9 % of stack CPU).
+      # MAX_CPU is its internal worker count; replica count is the other knob, set
+      # with `--scale tp=N`. Both are swept in item-set-003 step 7.
+      - MAX_CPU=${TP_MAX_CPU:-8}
+
+  tadp:
+    image: 10.10.80.30:5000/event-adjudicator:perf-multihost
+
+  postgres:
+    image: alpine/socat:latest
+    restart: always
+    command: ["TCP-LISTEN:5432,fork,reuseaddr", "TCP:10.10.80.38:6432"]
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "5432"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  valkey:
+    # RDB snapshotting off. This was the single largest win in the programme
+    # (0 -> 12 txn/s): the default `save 3600 1 300 100 60 10000` fired BGSAVE about
+    # every minute under any load, and a 23 ms fork pause plus 2 s of copy-on-write
+    # child writing on a single-threaded server multiplied into the tail, because
+    # every transaction touches Valkey ~34 times. Pinned here rather than left to a
+    # runtime CONFIG SET, which a recreate silently reverts.
+    command: "valkey-server --port 6379 --loglevel warning --save ''"

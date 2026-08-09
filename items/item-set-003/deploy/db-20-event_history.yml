@@ -1,0 +1,97 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# event_history on .20 -- the busiest database on the biggest machine.
+#
+#   docker compose -p tazamadb -f db-20-event_history.yml up -d
+#
+# Rationale for the experiment: event_history is by far the heaviest database in the
+# platform, measured at 40.8 calls and 11.1 ms of execution per transaction -- 82 % of
+# all database time -- because all 33 rules read account history from it. On .38 it
+# shares 7.6 GB of RAM with two other databases, which caps shared_buffers at 1.5 GB.
+# .20 has 26 cores and 42 GB, so it can hold the whole 1.9 GB database in
+# shared_buffers with room to spare and never read from disk during a run.
+#
+# The risk being tested: .20 is the host measured to stall ~200 ms on a small
+# fraction of round trips (see FINDING-p99-host.md -- p99 262 ms with a stack on .20
+# against 116 ms on .16, reproduced six times). A database is touched 50 times per
+# transaction, of which 40.8 are event_history, so a per-round-trip stall is amplified
+# far more here than it was for a single service. Whether that amplification actually
+# materialises is the question this configuration answers.
+#
+# shared_buffers 12 GB: the entire database plus its indexes fits, so after warm-up
+# every rule read is a buffer hit. effective_cache_size 32 GB reflects the page cache
+# available on a 42 GB host with nothing else on it.
+
+services:
+  postgres:
+    image: postgres:18
+    hostname: postgres
+    restart: always
+    environment:
+      - POSTGRES_HOST_AUTH_METHOD=trust
+      - POSTGRES_DB=postgres
+    command:
+      - postgres
+      - -c
+      - max_connections=600
+      - -c
+      - shared_buffers=12GB
+      - -c
+      - effective_cache_size=32GB
+      - -c
+      - work_mem=32MB
+      - -c
+      - maintenance_work_mem=2GB
+      - -c
+      - wal_buffers=64MB
+      - -c
+      - max_wal_size=8GB
+      - -c
+      - min_wal_size=2GB
+      - -c
+      - checkpoint_completion_target=0.9
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - effective_io_concurrency=200
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
+      - -c
+      - track_io_timing=on
+      - -c
+      - log_min_duration_statement=250ms
+    volumes:
+      - pgdata_evt:/var/lib/postgresql
+    ports:
+      - "15432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+    shm_size: 2gb
+
+  pgbouncer:
+    image: edoburu/pgbouncer:latest
+    hostname: pgbouncer
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./pgbouncer-20.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./userlist.txt:/etc/pgbouncer/userlist.txt:ro
+    ports:
+      - "6432:6432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 6432 -U postgres -d event_history"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  pgdata_evt:
